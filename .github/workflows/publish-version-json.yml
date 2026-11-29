@@ -92,6 +92,16 @@ jobs:
             exit 1
           fi
           NOTES="$(jq -r '.body // ""' release.json)"
+          # notesId gets a genuine Indonesian rendering of the standard
+          # release boilerplate (owner decision 2026-11-29, Audit #3
+          # N01-04). The build workflow's body is a fixed template plus a
+          # source revision; translate the template, keep the revision.
+          # Any non-template body falls back to the original text.
+          NOTES_ID="$NOTES"
+          REV="$(printf '%s' "$NOTES" | sed -n 's/.*Source revision: \([0-9a-f]*\).*/\1/p' | head -1)"
+          if [[ "$NOTES" == Automated\ release\ build\ for\ Noisegraph.* && -n "$REV" ]]; then
+            NOTES_ID="$(printf 'Build rilis otomatis untuk Noisegraph.\n\nRevisi sumber: %s' "$REV")"
+          fi
           PUBLISHED="$(jq -r '.publishedAt' release.json | cut -d'T' -f1)"
           URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${ASSET}"
           jq -n \
@@ -99,7 +109,7 @@ jobs:
             --arg apkUrl "$URL" \
             --argjson sizeBytes "$SIZE" \
             --arg sha256 "$SHA256" \
-            --arg notesId "$NOTES" \
+            --arg notesId "$NOTES_ID" \
             --arg notesEn "$NOTES" \
             --arg publishedAt "$PUBLISHED" \
             '{version:$version, apkUrl:$apkUrl, sizeBytes:$sizeBytes, sha256:$sha256, notesId:$notesId, notesEn:$notesEn, publishedAt:$publishedAt}' \
