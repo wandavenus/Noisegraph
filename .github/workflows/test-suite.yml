@@ -176,34 +176,9 @@ jobs:
         working-directory: source/native_audio_runtime
         run: flutter test --no-pub
 
-      - name: Install Native Runtime Example Dependencies
-        working-directory: source/native_audio_runtime/example
-        run: flutter pub get
-
-      - name: Analyze Native Runtime Example
-        working-directory: source/native_audio_runtime/example
-        run: flutter analyze --no-pub
-
-      - name: Test Native Runtime Example
-        working-directory: source/native_audio_runtime/example
-        run: flutter test --no-pub
-
-      # Build the example for real (owner decision 2026-11-29, Audit #3
-      # D13-F8): analyze+test alone let the example scaffold drift from the
-      # template unnoticed in the past; a debug APK build proves the plugin
-      # links inside a real app (Gradle + CMake + manifest merge).
-      - name: Set up Java (example build)
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: "21"
-
-      - name: Set up Android toolchain (example build)
-        uses: ./.github/actions/setup-android-toolchain
-
-      - name: Build Native Runtime Example (debug APK)
-        working-directory: source/native_audio_runtime/example
-        run: flutter build apk --debug --no-pub
+      # The native_audio_runtime/example app was deleted at the owner's
+      # order on 2026-11-30 (Dump v1.5.341): its analyze/test/build steps
+      # (incl. the D13-F8 debug APK build) went with it. Do not re-add.
 
       - name: Run native runtime lifecycle and crossfeed C tests
         working-directory: source/native_audio_runtime
@@ -252,7 +227,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y qemu-user-static
+          sudo apt-get install -y qemu-user qemu-user-binfmt
           ZIG_VERSION="0.17.1"
           ZIG_TARBALL="zig-x86_64-linux-${ZIG_VERSION}.tar.xz"
           ZIG_SHA256="3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a"
@@ -269,7 +244,7 @@ jobs:
         env:
           BG_NEON_REQUIRE: "1"
           ZIG: ${{ runner.temp }}/zig/zig
-          QEMU: qemu-aarch64-static
+          QEMU: qemu-aarch64
         run: bash test/bg_composite_neon_check.sh
 
       - name: Report native compiler cache
