@@ -188,6 +188,23 @@ jobs:
         working-directory: source/native_audio_runtime/example
         run: flutter test --no-pub
 
+      # Build the example for real (owner decision 2026-11-29, Audit #3
+      # D13-F8): analyze+test alone let the example scaffold drift from the
+      # template unnoticed in the past; a debug APK build proves the plugin
+      # links inside a real app (Gradle + CMake + manifest merge).
+      - name: Set up Java (example build)
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android toolchain (example build)
+        uses: ./.github/actions/setup-android-toolchain
+
+      - name: Build Native Runtime Example (debug APK)
+        working-directory: source/native_audio_runtime/example
+        run: flutter build apk --debug --no-pub
+
       - name: Run native runtime lifecycle and crossfeed C tests
         working-directory: source/native_audio_runtime
         env:
