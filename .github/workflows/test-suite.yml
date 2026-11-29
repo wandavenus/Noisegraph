@@ -227,6 +227,51 @@ jobs:
           UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
         run: /tmp/automix_native_c_test
 
+      # D12-11 (Audit #2/#3): Dump's canonical C runner was called by no
+      # workflow. It is the flag-pinned way to build the C suites
+      # (-UNDEBUG so assert() cannot be compiled out, ASan/UBSan
+      # no-recover, the NAR_NATIVE_RUNTIME_TEST_HOOKS define) and it
+      # also covers the bg_composite and biquad suites plus the TSan
+      # lifecycle build, which the script-based steps above do not run.
+      - name: Run Dump canonical C test runner
+        working-directory: source/native_audio_runtime
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: |
+          set -euo pipefail
+          bash tool/run_c_tests.sh "ccache clang"
+
+      # D12-11: bg_composite_neon_check.sh was likewise unwired. It
+      # cross-compiles the bg_composite harness for aarch64 (NEON on
+      # and -DNAR_BG_NO_NEON) with zig cc and compares the rendered
+      # frames byte-for-byte under qemu. BG_NEON_REQUIRE=1 turns a
+      # missing zig/qemu into a failure instead of a silent skip, so
+      # this step only claims NEON coverage it actually ran.
+      - name: Install zig and QEMU (bg_composite NEON check)
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y qemu-user-static
+          ZIG_VERSION="0.17.1"
+          ZIG_TARBALL="zig-x86_64-linux-${ZIG_VERSION}.tar.xz"
+          ZIG_SHA256="3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a"
+          curl --fail --location --silent --show-error \
+            "https://ziglang.org/download/${ZIG_VERSION}/${ZIG_TARBALL}" \
+            --output "$RUNNER_TEMP/$ZIG_TARBALL"
+          echo "$ZIG_SHA256  $RUNNER_TEMP/$ZIG_TARBALL" | sha256sum --check -
+          mkdir -p "$RUNNER_TEMP/zig"
+          tar -xJf "$RUNNER_TEMP/$ZIG_TARBALL" -C "$RUNNER_TEMP/zig" --strip-components=1
+          "$RUNNER_TEMP/zig/zig" version
+
+      - name: Run bg_composite NEON equivalence check
+        working-directory: source/native_audio_runtime
+        env:
+          BG_NEON_REQUIRE: "1"
+          ZIG: ${{ runner.temp }}/zig/zig
+          QEMU: qemu-aarch64-static
+        run: bash test/bg_composite_neon_check.sh
+
       - name: Report native compiler cache
         if: always()
         run: |
