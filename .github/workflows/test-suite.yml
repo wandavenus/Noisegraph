@@ -1,6 +1,10 @@
 name: Test Noisegraph
 
 on:
+  # Triggered by Dump's "Run Noisegraph Tests" workflow (repository_dispatch,
+  # event type test-suite). client_payload.suite must be one of: all, flutter,
+  # automix-dart, native-c, kotlin, android-arm64 — the validate-suite job
+  # below fails the run on any other value (N01-01).
   repository_dispatch:
     types:
       - test-suite
@@ -13,6 +17,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate-suite:
+    # N01-01: without this guard, an unknown suite value skips every job
+    # below and the run concludes green having run zero tests. When the
+    # suite is valid this job is skipped, which does not fail the run.
+    if: ${{ !contains(fromJSON('["all","flutter","automix-dart","native-c","kotlin","android-arm64"]'), github.event.client_payload.suite) }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Reject unknown test suite
+        env:
+          SUITE: ${{ github.event.client_payload.suite }}
+        run: |
+          echo "::error::Unknown test suite '${SUITE}'. Valid values: all, flutter, automix-dart, native-c, kotlin, android-arm64."
+          exit 1
+
   flutter:
     if: ${{ github.event.client_payload.suite == 'all' || github.event.client_payload.suite == 'flutter' }}
     runs-on: ubuntu-26.04
@@ -325,10 +344,9 @@ jobs:
         with:
           name: android-verification-reports
           path: |
-            source/build/app/reports/lint-results-debug.html
-            source/build/app/reports/lint-results-debug.xml
-            source/build/app/reports/lint-results-debug.sarif
-            source/build/reports/problems/problems-report.html
+            source/android/app/build/reports/lint-results-debug.html
+            source/android/app/build/reports/lint-results-debug.xml
+            source/android/build/reports/problems/problems-report.html
           if-no-files-found: warn
           retention-days: 14
 

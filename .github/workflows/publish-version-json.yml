@@ -43,7 +43,7 @@ jobs:
           set -euo pipefail
           TAG="${EVENT_TAG:-${INPUT_TAG:-}}"
           if [[ -z "$TAG" ]]; then
-            TAG="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1 --exclude-drafts --json tagName --jq '.[0].tagName')"
+            TAG="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1 --exclude-drafts --exclude-pre-releases --json tagName --jq '.[0].tagName')"
           fi
           echo "Release tag: $TAG"
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" \
@@ -60,6 +60,18 @@ jobs:
             echo "asset=$ASSET"
           } >> "$GITHUB_OUTPUT"
 
+      - name: Install Android CLI
+        if: steps.rel.outputs.skip == 'false'
+        uses: ./.github/actions/install-android-cli
+
+      - name: Install pinned build-tools
+        if: steps.rel.outputs.skip == 'false'
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          "$ANDROID_CLI" --sdk="$SDK_ROOT" sdk install build-tools/37.0.0
+          test -x "$SDK_ROOT/build-tools/37.0.0/aapt2"
+
       - name: Build version.json from the APK
         if: steps.rel.outputs.skip == 'false'
         env:
@@ -73,7 +85,7 @@ jobs:
           SHA256="$(sha256sum "$APK" | cut -d' ' -f1)"
           SIZE="$(stat -c%s "$APK")"
           SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          AAPT2="$(ls "$SDK_ROOT"/build-tools/*/aapt2 | sort -V | tail -1)"
+          AAPT2="$SDK_ROOT/build-tools/37.0.0/aapt2"
           VERSION="$("$AAPT2" dump badging "$APK" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -1)"
           if [[ -z "$VERSION" ]]; then
             echo "::error::Could not read versionName from $ASSET"
@@ -111,7 +123,14 @@ jobs:
           # so a raced push does not silently drop this update.
           for attempt in 1 2 3; do
             git fetch origin main
-            git rebase -X theirs origin/main
+            if ! git rebase -X theirs origin/main; then
+              # A conflicted rebase left in progress would make every
+              # later attempt fail instantly (N01-06); abort so the
+              # next attempt starts from a clean tree.
+              git rebase --abort || true
+              echo "Rebase attempt $attempt conflicted; aborted, retrying..."
+              continue
+            fi
             if git push origin HEAD:main; then
               exit 0
             fi

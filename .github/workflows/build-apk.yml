@@ -213,6 +213,12 @@ jobs:
             --split-debug-info=build/debug-info \
             --extra-gen-snapshot-options=--strip
 
+      - name: Remove release keystore
+        # N01-08: the decoded keystore is only needed by the build step
+        # above; do not let it sit in the workspace for the rest of the job.
+        if: always()
+        run: rm -f source/android/app/release-keystore.jks
+
       - name: Upload deobfuscation symbols
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -267,18 +273,35 @@ jobs:
             PROTECTED="$(jq -r '.apkUrl // ""' version.json | sed -n 's|.*/releases/download/\([^/]*\)/.*|\1|p')"
           fi
           echo "Protected tag (from version.json): ${PROTECTED:-none}"
-          mapfile -t DRAFTS < <(gh release list --repo "$GITHUB_REPOSITORY" --limit 200 --json tagName,isDraft,createdAt --jq '[.[] | select(.isDraft)] | sort_by(.createdAt) | reverse | .[].tagName')
+          if [[ -f version.json && -z "$PROTECTED" ]]; then
+            # N01-07: version.json exists but its apkUrl did not yield a
+            # tag (format changed?) — never prune blind, the live
+            # release's draft could be among the deletions.
+            echo "::error::version.json exists but no release tag could be extracted from its apkUrl; skipping prune."
+            exit 1
+          fi
+          # Page through ALL releases (N01-07: a fixed --limit 200 left
+          # older drafts unlisted and unprunable past the cap).
+          mapfile -t DRAFTS < <(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" | jq -rs 'add | [.[] | select(.draft)] | sort_by(.created_at) | reverse | .[].tag_name')
           echo "Drafts, newest first: ${DRAFTS[*]:-none}"
           KEEP=1
           for tag in "${DRAFTS[@]:-}"; do
             [[ -z "$tag" ]] && continue
-            if [[ "$tag" == "$PROTECTED" ]]; then
-              echo "Keep $tag (referenced by version.json)"
+            if (( KEEP > 0 )); then
+              # The protected tag counts against the keep budget when it
+              # is the newest draft, so exactly one draft is kept then
+              # (N01-07); an older protected draft is kept additionally
+              # below because the live manifest points at it.
+              if [[ "$tag" == "$PROTECTED" ]]; then
+                echo "Keep $tag (referenced by version.json)"
+              else
+                echo "Keep $tag (newest draft)"
+              fi
+              KEEP=$((KEEP - 1))
               continue
             fi
-            if (( KEEP > 0 )); then
-              echo "Keep $tag (newest draft)"
-              KEEP=$((KEEP - 1))
+            if [[ "$tag" == "$PROTECTED" ]]; then
+              echo "Keep $tag (referenced by version.json)"
               continue
             fi
             echo "Delete draft $tag"

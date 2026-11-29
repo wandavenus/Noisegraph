@@ -23,8 +23,14 @@ C_SOURCES=(
 )
 read -ra CC_ARR <<< "$CC_WORDS"
 OBJECTS=()
+# N01-09: objects go in a private temp dir (not fixed /tmp names), and the
+# object name carries a hash of the full source path so two sources sharing
+# a basename in different directories cannot overwrite each other.
+OBJ_DIR="$(mktemp -d)"
+trap 'rm -rf "$OBJ_DIR"' EXIT
 for source_file in "${C_SOURCES[@]}"; do
-  object_file="/tmp/automix-c-test-$(basename "${source_file%.*}").o"
+  path_hash="$(printf '%s' "$source_file" | sha256sum | cut -c1-12)"
+  object_file="$OBJ_DIR/automix-c-test-${path_hash}-$(basename "${source_file%.*}").o"
   "${CC_ARR[@]}" "${C_FLAGS[@]}" -c "$source_file" -o "$object_file"
   OBJECTS+=("$object_file")
 done
