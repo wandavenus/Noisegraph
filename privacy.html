@@ -2,9 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#fdfcfc">
     <meta name="description" content="Privacy policy for Noisegraph, an Android music player for your local library.">
+    <link rel="canonical" href="https://wandavenus.github.io/Noisegraph/privacy.html">
+    <meta property="og:title" content="Privacy Policy — Noisegraph">
+    <meta property="og:description" content="Privacy policy for Noisegraph, an Android music player for your local library.">
+    <meta property="og:url" content="https://wandavenus.github.io/Noisegraph/privacy.html">
     <title>Privacy Policy — Noisegraph</title>
     <style>
       body {
@@ -19,6 +24,18 @@
         margin: 0 auto;
         padding: 48px 20px 64px;
       }
+      /* Skip link: off-screen until keyboard-focused (N02-07) */
+      .skip-link {
+        position: absolute;
+        left: 16px;
+        top: -60px;
+        padding: 8px 14px;
+        border-radius: 8px;
+        background: #201d1d;
+        color: #fdfcfc;
+        text-decoration: none;
+      }
+      .skip-link:focus { top: 12px; }
       h1 { font-size: 28px; margin: 0 0 4px; }
       h2 { font-size: 19px; margin: 32px 0 8px; }
       p, li { color: #3d3a3a; }
@@ -28,7 +45,8 @@
     </style>
   </head>
   <body>
-    <main>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <main id="content">
       <h1>Privacy Policy — Noisegraph</h1>
       <p class="updated">Last updated: 29 November 2026</p>
 
