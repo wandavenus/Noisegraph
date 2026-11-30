@@ -15,12 +15,52 @@
       })();
     </script>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c0c0e'/%3E%3Ctext x='32' y='45' font-family='monospace' font-size='36' font-weight='bold' fill='%23fdfcfc' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E">
-    <meta name="description" content="Noisegraph is an Android music player built around your local library, an immersive Now Playing experience, and thoughtful transitions.">
-    <meta property="og:title" content="Noisegraph — A music player for your library">
+    <meta name="description" content="Noisegraph is a free offline music player for Android. Play your local library with synced lyrics, EQ, crossfade and AutoMix — open source, no ads.">
+    <link rel="canonical" href="https://wandavenus.github.io/Noisegraph/">
+    <meta property="og:title" content="Noisegraph — Offline Android Music Player for Your Library">
     <meta property="og:description" content="Your music, your library, a better flow.">
     <meta property="og:image" content="https://wandavenus.github.io/Noisegraph/og-image.png">
+    <meta property="og:url" content="https://wandavenus.github.io/Noisegraph/">
+    <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
-    <title>Noisegraph — A music player for your library</title>
+    <title>Noisegraph — Offline Android Music Player for Your Library</title>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Noisegraph",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Android",
+      "url": "https://wandavenus.github.io/Noisegraph/",
+      "downloadUrl": "https://github.com/wandavenus/Noisegraph/releases/latest",
+      "description": "Free offline music player for Android. Play your local library with synced lyrics, EQ, crossfade and AutoMix — open source, no ads.",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is Noisegraph a free offline music player for Android?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Noisegraph plays the music already stored on your device — no streaming service or account is needed. It is free, open source, and has no ads." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Noisegraph show synced lyrics?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Open the lyrics overlay for playback-synced lines with karaoke-style highlighting. Lyrics can come from embedded, local, and supported online sources." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Noisegraph open source?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. The code is on GitHub — follow the repository for updates, or open an Issue to report bugs and suggest improvements." }
+        }
+      ]
+    }
+    </script>
     <link href="fonts/fonts.css" rel="stylesheet">
 <style>
 /* MuseDirectory-style skin: neutral grays, Outfit + Geist Mono, single column */
@@ -218,7 +258,7 @@ html[data-theme="dark"] ::selection { background: #3d3d3d; color: #fff }
       <section class="hero wrap">
         <div class="announcement"><span class="announcement-label">Open development</span><span>Android music player / Built around your library</span>
         </div>
-        <h1>Your music.<br>A little more in flow.
+        <h1>Offline Android music player<br>for your local library.
         </h1>
         <p class="hero-copy">Noisegraph is a music player for the collection already on your device. A focused listening experience with synced lyrics, expressive artwork, detailed sound controls, and thoughtful transitions—without getting between you and the music.
         </p>
@@ -340,6 +380,24 @@ html[data-theme="dark"] ::selection { background: #3d3d3d; color: #fff }
               <summary>Where can I report a problem?
               </summary>
               <p>Open a GitHub Issue with reproduction steps, your Android version, device model, and relevant logs or screenshots.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>Is Noisegraph a free offline music player for Android?
+              </summary>
+              <p>Yes. Noisegraph plays the music already stored on your device — no streaming service or account is needed. It is free, open source, and has no ads.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>Does Noisegraph show synced lyrics?
+              </summary>
+              <p>Yes. Open the lyrics overlay for playback-synced lines with karaoke-style highlighting. Lyrics can come from embedded, local, and supported online sources.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>Is Noisegraph open source?
+              </summary>
+              <p>Yes. The code is on GitHub — follow the repository for updates, or open an Issue to report bugs and suggest improvements.
               </p>
             </details>
         </div>
