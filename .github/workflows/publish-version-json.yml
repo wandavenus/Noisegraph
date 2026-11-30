@@ -47,7 +47,26 @@ jobs:
           fi
           echo "Release tag: $TAG"
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" \
-            --json tagName,publishedAt,body,assets > release.json
+            --json tagName,publishedAt,body,assets,isDraft,isPrerelease > release.json
+          # N01-01: only a stable published release may rewrite the live
+          # updater manifest. The release trigger also fires when a
+          # pre-release is published, and a manual dispatch can name a
+          # draft tag (whose assets are not publicly downloadable) —
+          # skip both, mirroring the --exclude-drafts
+          # --exclude-pre-releases fallback above.
+          if [[ "$(jq -r '.isDraft' release.json)" == "true" || "$(jq -r '.isPrerelease' release.json)" == "true" ]]; then
+            echo "::warning::Release $TAG is a draft or pre-release; version.json left unchanged."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # N01-07: refuse to guess when several assets match — picking
+          # the first in API order could make the manifest describe the
+          # wrong APK (URL, size and SHA-256 all come from this asset).
+          ASSET_COUNT="$(jq -r '[.assets[].name | select(endswith("arm64-v8a.apk"))] | length' release.json)"
+          if [[ "$ASSET_COUNT" -gt 1 ]]; then
+            echo "::error::Release $TAG has $ASSET_COUNT arm64-v8a APK assets; refusing to pick one for version.json."
+            exit 1
+          fi
           ASSET="$(jq -r '[.assets[].name | select(endswith("arm64-v8a.apk"))][0] // empty' release.json)"
           if [[ -z "$ASSET" ]]; then
             echo "::warning::Release $TAG has no arm64-v8a APK asset; version.json left unchanged."

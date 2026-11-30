@@ -53,6 +53,7 @@ jobs:
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
+          flutter-version: '3.50.1'
           cache: true
           pub-cache: true
 
@@ -89,6 +90,7 @@ jobs:
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
+          flutter-version: '3.50.1'
           cache: true
           pub-cache: true
 
@@ -131,6 +133,7 @@ jobs:
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
+          flutter-version: '3.50.1'
           cache: true
           pub-cache: true
 
@@ -144,7 +147,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ccache
-          key: ccache-${{ runner.os }}-${{ runner.arch }}-clang-x86_64-v1-${{ hashFiles('source/native_audio_runtime/src/**/*.c', 'source/native_audio_runtime/src/**/*.h', 'source/native_audio_runtime/src/**/*.S', 'source/native_audio_runtime/test/automix_native_c_test.c') }}
+          key: ccache-${{ runner.os }}-${{ runner.arch }}-clang-x86_64-v1-${{ hashFiles('source/native_audio_runtime/src/**/*.c', 'source/native_audio_runtime/src/**/*.h', 'source/native_audio_runtime/src/**/*.S', 'source/native_audio_runtime/test/automix_native_c_test.c', 'source/native_audio_runtime/test/native_runtime_lifecycle_c_test.c', 'source/native_audio_runtime/test/bg_composite_c_test.c', 'source/native_audio_runtime/test/biquad_filter_c_test.c', 'source/native_audio_runtime/test/bg_composite_neon_check.sh') }}
           restore-keys: |
             ccache-${{ runner.os }}-${{ runner.arch }}-clang-x86_64-v1-
       - name: Configure native compiler cache
@@ -258,7 +261,7 @@ jobs:
 
   native-arm64:
     name: Native ARM64 C and NEON
-    if: ${{ github.event.client_payload.suite == 'all' || github.event.client_payload.suite == 'native-c' }}
+    if: ${{ github.event.client_payload.suite == 'all' || github.event.client_payload.suite == 'native-c' || github.event.client_payload.suite == 'android-arm64' }}
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 45
     steps:
@@ -289,7 +292,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ccache
-          key: ccache-${{ runner.os }}-${{ runner.arch }}-gcc-arm64-v1-${{ hashFiles('source/native_audio_runtime/src/**/*.c', 'source/native_audio_runtime/src/**/*.h', 'source/native_audio_runtime/src/**/*.S', 'source/native_audio_runtime/test/automix_native_c_test.c') }}
+          key: ccache-${{ runner.os }}-${{ runner.arch }}-gcc-arm64-v1-${{ hashFiles('source/native_audio_runtime/src/**/*.c', 'source/native_audio_runtime/src/**/*.h', 'source/native_audio_runtime/src/**/*.S', 'source/native_audio_runtime/test/automix_native_c_test.c', 'source/native_audio_runtime/test/native_runtime_lifecycle_c_test.c', 'source/native_audio_runtime/test/bg_composite_c_test.c', 'source/native_audio_runtime/test/biquad_filter_c_test.c', 'source/native_audio_runtime/test/bg_composite_neon_check.sh') }}
           restore-keys: |
             ccache-${{ runner.os }}-${{ runner.arch }}-gcc-arm64-v1-
 
@@ -361,6 +364,7 @@ jobs:
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
+          flutter-version: '3.50.1'
           cache: true
           pub-cache: true
 
@@ -422,6 +426,7 @@ jobs:
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
+          flutter-version: '3.50.1'
           cache: true
           pub-cache: true
 

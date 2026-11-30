@@ -3,7 +3,7 @@
   "apkUrl": "https://github.com/wandavenus/Noisegraph/releases/download/build-46351853827/Noisegraph-430-arm64-v8a.apk",
   "sizeBytes": 25243797,
   "sha256": "86544dd2eb03fc67443874d2263b0aaf12f6dd833640b17bd016b863ec33a05c",
-  "notesId": "Automated release build for Noisegraph.\n\nSource revision: 36b98356813ea0df07cdd6e877b32ec0173892ff",
+  "notesId": "Build rilis otomatis untuk Noisegraph.\n\nRevisi sumber: 36b98356813ea0df07cdd6e877b32ec0173892ff",
   "notesEn": "Automated release build for Noisegraph.\n\nSource revision: 36b98356813ea0df07cdd6e877b32ec0173892ff",
   "publishedAt": "2026-11-30"
 }

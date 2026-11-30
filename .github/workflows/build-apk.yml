@@ -146,6 +146,7 @@ jobs:
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
+          flutter-version: '3.50.1'
           cache: true
 
       - name: Install dependencies
@@ -259,7 +260,13 @@ jobs:
 
           files: release/Noisegraph-${{ github.run_number }}-arm64-v8a.apk
 
+      # N01-06: this step runs after the APK is already uploaded to its
+      # draft release; its fail-safe exit 1 (version.json present but no
+      # tag extractable) must not turn an otherwise successful build red.
+      # The step still refuses to prune blind — only the job outcome is
+      # insulated.
       - name: Prune old draft releases (keep newest 1)
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
