@@ -145,13 +145,13 @@ footer { margin-top: 30px; border-top: 1px solid var(--line) }
 /* Dark theme (MuseDirectory dark tokens) */
 html[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #232323;
+  --bg: #121212;
   --ink: #f7f7f7;
   --body: #c9c9c9;
   --muted: #a3a3a3;
   --line: rgba(255,255,255,.12);
-  --card: #2b2b2b;
+  --card: #1c1c1c;
   --btn-bg: #f7f7f7;
-  --btn-ink: #232323;
+  --btn-ink: #121212;
 }
 html[data-theme="dark"] ::selection { background: #3d3d3d; color: #fff }

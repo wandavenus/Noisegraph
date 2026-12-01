@@ -26,7 +26,7 @@
 
     const themeColor = document.querySelector('meta[name="theme-color"]');
     if (themeColor) {
-      themeColor.setAttribute("content", isDark ? "#232323" : "#ffffff");
+      themeColor.setAttribute("content", isDark ? "#121212" : "#ffffff");
     }
 
     if (themeIcon) themeIcon.textContent = isDark ? "☼" : "◐";
