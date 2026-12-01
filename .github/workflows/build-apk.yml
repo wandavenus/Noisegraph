@@ -153,19 +153,6 @@ jobs:
         working-directory: source
         run: flutter pub get
 
-      # N01-02: a signed release APK must not ship on unanalyzed/untested
-      # code. These two steps mirror the test-suite flutter job's gate
-      # verbatim (same invocations, same working directory) and run on
-      # the pristine source, before the version rewrite and signing.
-      # No continue-on-error: a failure here fails the build.
-      - name: Analyze Dart and Flutter code
-        working-directory: source
-        run: flutter analyze
-
-      - name: Run Flutter tests
-        working-directory: source
-        run: flutter test --no-pub
-
       - name: Set Android version
         id: version
         working-directory: source
