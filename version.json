@@ -1,9 +1,9 @@
 {
-  "version": "1.5.343",
-  "apkUrl": "https://github.com/wandavenus/Noisegraph/releases/download/build-46351853827/Noisegraph-430-arm64-v8a.apk",
-  "sizeBytes": 25243797,
-  "sha256": "86544dd2eb03fc67443874d2263b0aaf12f6dd833640b17bd016b863ec33a05c",
-  "notesId": "Build rilis otomatis untuk Noisegraph.\n\nRevisi sumber: 36b98356813ea0df07cdd6e877b32ec0173892ff",
-  "notesEn": "Automated release build for Noisegraph.\n\nSource revision: 36b98356813ea0df07cdd6e877b32ec0173892ff",
-  "publishedAt": "2026-11-30"
+  "version": "1.5.368",
+  "apkUrl": "https://github.com/wandavenus/Noisegraph/releases/download/build-46690280161/Noisegraph-446-arm64-v8a.apk",
+  "sizeBytes": 25254269,
+  "sha256": "efcdf4ef93484dba8d19a1b8bf71fc29810966d415383419fb0f4f46a9828c0e",
+  "notesId": "Build rilis otomatis untuk Noisegraph.\n\nRevisi sumber: 8813a33906a36cc995f5877d6cba80ef9d05c5d0",
+  "notesEn": "Automated release build for Noisegraph.\n\nSource revision: 8813a33906a36cc995f5877d6cba80ef9d05c5d0\nPubspec version: 1.5.368+368\nAPK versionCode: 100446",
+  "publishedAt": "2026-12-01"
 }
