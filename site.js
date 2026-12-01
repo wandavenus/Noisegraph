@@ -14,27 +14,6 @@
       .catch(function () {});
   })();
 
-  (function () {
-    var dl = document.getElementById("download-apk");
-    if (dl) {
-      dl.addEventListener("click", function () {
-        if (dl.dataset.opening) return;
-        dl.dataset.opening = "1";
-        // Let the Sakuga impact play out before the new tab takes focus.
-        setTimeout(function () {
-          var win = window.open("https://github.com/wandavenus/Noisegraph/releases/latest", "_blank", "noreferrer");
-          if (win) {
-            dl.done();
-          } else {
-            // Popup blocked: fall back to navigating this tab.
-            window.location.href = "https://github.com/wandavenus/Noisegraph/releases/latest";
-          }
-          delete dl.dataset.opening;
-        }, 850);
-      });
-    }
-  })();
-
 (function () {
   const root = document.documentElement;
   const themeToggle = document.getElementById("theme-toggle");
