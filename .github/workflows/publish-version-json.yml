@@ -39,11 +39,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           EVENT_TAG: ${{ github.event.release.tag_name }}
           INPUT_TAG: ${{ inputs.tag }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
           TAG="${EVENT_TAG:-${INPUT_TAG:-}}"
           if [[ -z "$TAG" ]]; then
             TAG="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1 --exclude-drafts --exclude-pre-releases --json tagName --jq '.[0].tagName')"
+            # N01-04: with no published release at all the fallback
+            # yields an empty tag; fail with a clear message instead of
+            # letting `gh release view ""` die with a bare usage error.
+            if [[ -z "$TAG" ]]; then
+              echo "::error::no published release found; cannot resolve a release to describe."
+              exit 1
+            fi
           fi
           echo "Release tag: $TAG"
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" \
@@ -69,6 +77,15 @@ jobs:
           fi
           ASSET="$(jq -r '[.assets[].name | select(endswith("arm64-v8a.apk"))][0] // empty' release.json)"
           if [[ -z "$ASSET" ]]; then
+            # N01-04: when this run was triggered by the release's own
+            # `published` event, a missing APK means the live updater
+            # manifest is stale by definition — fail loudly. Manual
+            # dispatch keeps the warning-only skip (the operator may be
+            # probing an arbitrary tag).
+            if [[ "$EVENT_NAME" == "release" ]]; then
+              echo "::error::Release $TAG was published without an arm64-v8a APK asset; version.json would be left stale."
+              exit 1
+            fi
             echo "::warning::Release $TAG has no arm64-v8a APK asset; version.json left unchanged."
             echo "skip=true" >> "$GITHUB_OUTPUT"
             exit 0
@@ -88,7 +105,7 @@ jobs:
         run: |
           set -euo pipefail
           SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          "$ANDROID_CLI" --sdk="$SDK_ROOT" sdk install build-tools/37.0.0
+          "$ANDROID_CLI" --sdk="$SDK_ROOT" sdk install --canary build-tools/37.0.0
           test -x "$SDK_ROOT/build-tools/37.0.0/aapt2"
 
       - name: Build version.json from the APK

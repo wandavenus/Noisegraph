@@ -10,9 +10,9 @@ CC_WORDS="${1:?compiler required}"
 OUT="${2:?output path required}"
 shift 2
 C_FLAGS=(
-  -std=c11 -O1 -g -fno-omit-frame-pointer
-  -fsanitize=address,undefined -Wall -Wextra -pthread
-  -I src
+  -std=c11 -O1 -g -fno-omit-frame-pointer -UNDEBUG
+  -fsanitize=address,undefined -fno-sanitize-recover=all -Wall -Wextra -pthread
+  -I src -Itest
 )
 C_SOURCES=(
   test/automix_native_c_test.c

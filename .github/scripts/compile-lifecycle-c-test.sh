@@ -18,8 +18,8 @@ set -euo pipefail
 CC="${1:?compiler required}"
 OUT="${2:?output path required}"
 "$CC" -D_POSIX_C_SOURCE=200809L -DNAR_NATIVE_RUNTIME_TEST_HOOKS \
-  -std=c11 -O1 -g -fsanitize=address,undefined \
-  -fno-omit-frame-pointer -Isrc \
+  -std=c11 -O1 -g -UNDEBUG -fsanitize=address,undefined -fno-sanitize-recover=all \
+  -fno-omit-frame-pointer -Isrc -Itest \
   test/native_runtime_lifecycle_c_test.c \
   src/native_audio_runtime.c src/audio_buffer.c src/dsp_pipeline.c \
   src/gain_processor.c src/replaygain_processor.c src/biquad_filter.c \

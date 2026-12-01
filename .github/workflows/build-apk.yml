@@ -153,11 +153,32 @@ jobs:
         working-directory: source
         run: flutter pub get
 
+      # N01-02: a signed release APK must not ship on unanalyzed/untested
+      # code. These two steps mirror the test-suite flutter job's gate
+      # verbatim (same invocations, same working directory) and run on
+      # the pristine source, before the version rewrite and signing.
+      # No continue-on-error: a failure here fails the build.
+      - name: Analyze Dart and Flutter code
+        working-directory: source
+        run: flutter analyze
+
+      - name: Run Flutter tests
+        working-directory: source
+        run: flutter test --no-pub
+
       - name: Set Android version
+        id: version
         working-directory: source
         run: |
           set -euo pipefail
           VERSION_NAME=$(sed -n 's/^version: *//p' pubspec.yaml | cut -d+ -f1 | tr -d '\r')
+          # N01-06: capture the pubspec build number BEFORE the sed
+          # below strips it, so the draft release body can record the
+          # pubspec <-> versionCode mapping. versionCode itself stays
+          # 100000 + run number: deriving it from the build number
+          # would produce a lower code than already-shipped APKs and
+          # break Android upgrades.
+          VERSION_BUILD=$(sed -n 's/^version: *//p' pubspec.yaml | cut -d+ -f2 -s | tr -d '\r')
           VERSION_CODE=$((100000 + GITHUB_RUN_NUMBER))
           if [ -z "$VERSION_NAME" ]; then
             echo "::error::Unable to read app version from pubspec.yaml"
@@ -166,6 +187,11 @@ jobs:
           sed -i "s/^version: .*/version: $VERSION_NAME/" pubspec.yaml
           echo "flutter.versionName=$VERSION_NAME" >> android/local.properties
           echo "flutter.versionCode=$VERSION_CODE" >> android/local.properties
+          {
+            echo "version_name=$VERSION_NAME"
+            echo "build_number=$VERSION_BUILD"
+            echo "version_code=$VERSION_CODE"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Configure release signing
         working-directory: source
@@ -257,6 +283,8 @@ jobs:
             Automated release build for Noisegraph.
 
             Source revision: ${{ steps.source.outputs.sha }}
+            Pubspec version: ${{ steps.version.outputs.version_name }}+${{ steps.version.outputs.build_number }}
+            APK versionCode: ${{ steps.version.outputs.version_code }}
 
           files: release/Noisegraph-${{ github.run_number }}-arm64-v8a.apk
 

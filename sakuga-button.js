@@ -64,10 +64,12 @@ class SakugaButton extends fx.Base {
 fx.define('sakuga-button', SakugaButton);
 }
 
-// >>> sakuga core (copied from core.js by tools/build.mjs: edit core.js, not this block)
+// >>> sakuga core (vendored copy of the upstream core — edit this file directly; see the maintenance note below)
 // Sakuga VFX core: springs, the effects layer and the lettering, shared by every component.
 // Each component file carries a copy of this between its core markers, so any one file works on its own. The first one loaded
-// sets window.SakugaFX and the others use it. Edit this file, then run `node tools/build.mjs` to stamp it into the components.
+// sets window.SakugaFX and the others use it. Maintenance in this repo: upstream (github.com/finktheartist/sakuga-vfx)
+// stamps this block from a shared core.js via `node tools/build.mjs`, but neither core.js nor tools/ exists here —
+// edit this copy in place; local edits diverge from upstream until the block is re-copied from upstream by hand.
 (() => {
 'use strict';
 if (window.SakugaFX) return;
@@ -288,7 +290,8 @@ function squashy(el, { low = 0.82, k = 520, d = 15, wide = 0.55 } = {}) {
   const s = new Spring(1, k, d), pop = new Spring(1, 300, 12), tilt = new Spring(0, 260, 10);
   el.addEventListener('pointerdown', () => { if (!el.disabled) s.to = low; });
   for (const e of ['pointerup', 'pointerleave', 'pointercancel', 'blur']) el.addEventListener(e, () => { s.to = 1; });
-  return { s, pop, tilt, step(dt) { const y = s.step(dt), p = pop.step(dt), r = tilt.step(dt), still = Math.abs(y - 1) < 0.001 && Math.abs(s.v) < 0.01 && Math.abs(p - 1) < 0.001 && Math.abs(r) < 0.02;
+  return { s, pop, tilt, step(dt) { if (calm) { el.style.transform = ''; return; }   // prefers-reduced-motion: no squash/tilt transform at all
+    const y = s.step(dt), p = pop.step(dt), r = tilt.step(dt), still = Math.abs(y - 1) < 0.001 && Math.abs(s.v) < 0.01 && Math.abs(p - 1) < 0.001 && Math.abs(r) < 0.02;
     el.style.transform = still ? '' : `rotate(${r}deg) scale(${(1 + (1 - y) * wide) * p}, ${y * p})`; } };
 }
 const BASE_CSS = `:host{display:inline-block;position:relative;isolation:isolate;vertical-align:middle;color:var(--sk-ink);font:500 15px/1.4 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
