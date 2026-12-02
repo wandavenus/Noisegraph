@@ -1,9 +1,9 @@
 {
-  "version": "1.5.368",
-  "apkUrl": "https://github.com/wandavenus/Noisegraph/releases/download/build-46690280161/Noisegraph-446-arm64-v8a.apk",
-  "sizeBytes": 25254269,
-  "sha256": "efcdf4ef93484dba8d19a1b8bf71fc29810966d415383419fb0f4f46a9828c0e",
-  "notesId": "Build rilis otomatis untuk Noisegraph.\n\nRevisi sumber: 8813a33906a36cc995f5877d6cba80ef9d05c5d0",
-  "notesEn": "Automated release build for Noisegraph.\n\nSource revision: 8813a33906a36cc995f5877d6cba80ef9d05c5d0\nPubspec version: 1.5.368+368\nAPK versionCode: 100446",
+  "version": "1.5.374",
+  "apkUrl": "https://github.com/wandavenus/Noisegraph/releases/download/build-46853656087/Noisegraph-450-arm64-v8a.apk",
+  "sizeBytes": 25254265,
+  "sha256": "0ddcee23a32fdccc3c1d986c9afeb184050933c2aca9e7390084bba820d37989",
+  "notesId": "Noisegraph v1.5.374 — pemutar musik Android offline untuk koleksi lokalmu: lirik tersinkron + karaoke, EQ & efek audio, AutoMix, ReplayGain, speed & pitch, cloud backup opsional.\n\nBaru di rilis ini: perbaikan artwork kedip di mini player, halaman antrean, dan Library.\n\nRevisi sumber: e0aba50c70dd8132e449c39a41b0ce5111756279",
+  "notesEn": "Noisegraph v1.5.374 — offline Android music player for your local library: synced lyrics + karaoke, EQ & audio effects, AutoMix, ReplayGain, speed & pitch, optional cloud backup.\n\nNew in this release: artwork flicker fixes for the mini player, queue page, and Library.\n\nSource revision: e0aba50c70dd8132e449c39a41b0ce5111756279",
   "publishedAt": "2026-12-01"
 }
