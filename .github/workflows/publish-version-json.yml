@@ -4,9 +4,12 @@ name: Publish version.json
 # next to index.html) in sync with the newest published release. Publishing
 # a release is the only manual step: this workflow reads the version from
 # the APK itself and fills in URL, size, and SHA-256 from the release asset.
+# Unpublishing or deleting a release re-runs the sync against the newest
+# remaining published release (and clears the manifest if none remains),
+# so version.json never keeps advertising a withdrawn build (W-01).
 on:
   release:
-    types: [published]
+    types: [published, unpublished, deleted]
   workflow_dispatch:
     inputs:
       tag:
@@ -40,15 +43,42 @@ jobs:
           EVENT_TAG: ${{ github.event.release.tag_name }}
           INPUT_TAG: ${{ inputs.tag }}
           EVENT_NAME: ${{ github.event_name }}
+          EVENT_ACTION: ${{ github.event.action }}
         run: |
           set -euo pipefail
           TAG="${EVENT_TAG:-${INPUT_TAG:-}}"
+          # W-01: for unpublished/deleted the event tag names the release
+          # that was just withdrawn — resolving it would either fail
+          # (deleted) or trip the draft guard below (unpublished) and
+          # leave the stale manifest in place. Drop it and let the
+          # fallback below re-resolve the newest published release.
+          if [[ "$EVENT_NAME" == "release" && ( "$EVENT_ACTION" == "unpublished" || "$EVENT_ACTION" == "deleted" ) ]]; then
+            TAG=""
+          fi
           if [[ -z "$TAG" ]]; then
             TAG="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1 --exclude-drafts --exclude-pre-releases --json tagName --jq '.[0].tagName')"
             # N01-04: with no published release at all the fallback
             # yields an empty tag; fail with a clear message instead of
             # letting `gh release view ""` die with a bare usage error.
             if [[ -z "$TAG" ]]; then
+              # W-01: on unpublished/deleted with no published release
+              # left, clear the manifest instead of failing — a stale
+              # version.json would keep advertising the withdrawn build,
+              # while both consumers treat an empty manifest as "no
+              # update" (site.js keeps the release box hidden; the
+              # in-app updater's tryParse returns null). `tag` still
+              # names the withdrawn release here; it only feeds the
+              # commit message, as the build steps are gated off by
+              # `clear`.
+              if [[ "$EVENT_NAME" == "release" && ( "$EVENT_ACTION" == "unpublished" || "$EVENT_ACTION" == "deleted" ) ]]; then
+                echo "::warning::No published release remains; version.json will be cleared."
+                {
+                  echo "skip=false"
+                  echo "clear=true"
+                  echo "tag=$EVENT_TAG"
+                } >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
               echo "::error::no published release found; cannot resolve a release to describe."
               exit 1
             fi
@@ -92,16 +122,29 @@ jobs:
           fi
           {
             echo "skip=false"
+            echo "clear=false"
             echo "tag=$TAG"
             echo "asset=$ASSET"
           } >> "$GITHUB_OUTPUT"
 
+      - name: Clear version.json (no published release remains)
+        if: steps.rel.outputs.clear == 'true'
+        run: |
+          set -euo pipefail
+          # W-01: an empty object is the cleared state — site.js finds
+          # no version/sha256 and keeps the release box hidden, and the
+          # in-app updater treats an unparseable manifest as "no
+          # update". The commit step below still runs (skip == 'false')
+          # and pushes this cleared manifest.
+          printf '{}\n' > version.json
+          cat version.json
+
       - name: Install Android CLI
-        if: steps.rel.outputs.skip == 'false'
+        if: steps.rel.outputs.skip == 'false' && steps.rel.outputs.clear != 'true'
         uses: ./.github/actions/install-android-cli
 
       - name: Install pinned build-tools
-        if: steps.rel.outputs.skip == 'false'
+        if: steps.rel.outputs.skip == 'false' && steps.rel.outputs.clear != 'true'
         run: |
           set -euo pipefail
           SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
@@ -109,7 +152,7 @@ jobs:
           test -x "$SDK_ROOT/build-tools/37.0.0/aapt2"
 
       - name: Build version.json from the APK
-        if: steps.rel.outputs.skip == 'false'
+        if: steps.rel.outputs.skip == 'false' && steps.rel.outputs.clear != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.rel.outputs.tag }}

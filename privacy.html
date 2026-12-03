@@ -2,9 +2,26 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+bItnU50XcykzrgPB7lwvMRxKqkJBacWNUt0Jr40uXc='; style-src 'unsafe-inline'; base-uri 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#fdfcfc">
+    <script>
+      (function () {
+        var theme = "light";
+        try {
+          theme = localStorage.getItem("noisegraph-theme") ||
+            (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        } catch (error) {}
+        document.documentElement.dataset.theme = theme;
+        // N02-04: follow the resolved initial theme immediately, so the
+        // browser chrome is not white while a dark page paints (the
+        // bottom script only re-sets this on toggle).
+        if (theme === "dark") {
+          document.querySelector('meta[name="theme-color"]')
+            .setAttribute("content", "#121212");
+        }
+      })();
+    </script>
     <meta name="description" content="Privacy policy for Noisegraph, an Android music player for your local library.">
     <link rel="canonical" href="https://wandavenus.github.io/Noisegraph/privacy.html">
     <meta property="og:title" content="Privacy Policy — Noisegraph">
@@ -18,10 +35,34 @@
     <meta name="twitter:description" content="Privacy policy for Noisegraph, an Android music player for your local library.">
     <title>Privacy Policy — Noisegraph</title>
     <style>
+      /* Theme tokens mirror site.css (X-04): the inline script above
+         sets data-theme from the stored preference / OS setting, the
+         same mechanism as index.html. Dark values are site.css's dark
+         tokens; --link dark is the dark counterpart of #007aff. */
+      :root {
+        color-scheme: light;
+        --bg: #fdfcfc;
+        --ink: #201d1d;
+        --body: #3d3a3a;
+        --muted: #8a8585;
+        --link: #007aff;
+        --chip-bg: #201d1d;
+        --chip-ink: #fdfcfc;
+      }
+      html[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #121212;
+        --ink: #f7f7f7;
+        --body: #c9c9c9;
+        --muted: #a3a3a3;
+        --link: #409cff;
+        --chip-bg: #f7f7f7;
+        --chip-ink: #121212;
+      }
       body {
         margin: 0;
-        background: #fdfcfc;
-        color: #201d1d;
+        background: var(--bg);
+        color: var(--ink);
         font: 16px/1.7 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         -webkit-font-smoothing: antialiased;
       }
@@ -37,16 +78,16 @@
         top: -60px;
         padding: 8px 14px;
         border-radius: 8px;
-        background: #201d1d;
-        color: #fdfcfc;
+        background: var(--chip-bg);
+        color: var(--chip-ink);
         text-decoration: none;
       }
       .skip-link:focus { top: 12px; }
       h1 { font-size: 28px; margin: 0 0 4px; }
       h2 { font-size: 19px; margin: 32px 0 8px; }
-      p, li { color: #3d3a3a; }
-      .updated { color: #8a8585; margin-top: 0; }
-      a { color: #007aff; }
+      p, li { color: var(--body); }
+      .updated { color: var(--muted); margin-top: 0; }
+      a { color: var(--link); }
       ul { padding-left: 20px; }
     </style>
   </head>
@@ -54,7 +95,7 @@
     <a class="skip-link" href="#content">Skip to content</a>
     <main id="content">
       <h1>Privacy Policy — Noisegraph</h1>
-      <p class="updated">Last updated: 29 November 2026</p>
+      <p class="updated">Last updated: 4 December 2026</p>
 
       <p>Noisegraph is a music player for Android built around your local
       library. This policy explains what data the app handles, and what
@@ -63,13 +104,16 @@
 
       <h2>Your music stays on your device</h2>
       <p>Your music files, library, listening history, and playback data
-      stay on your device. They are never uploaded anywhere, with two
+      stay on your device. They are never uploaded anywhere, with three
       exceptions. If you turn on cloud backup, the data included in the
       backup is uploaded to the backup storage linked to your account;
       cloud backup is off unless you enable it. When lyrics are fetched
       online, the song title and artist are sent to the lyrics provider
-      (such as LRCLIB or Apple) to find a match. Songs with embedded or
-      local lyrics never trigger this lookup.</p>
+      (such as LRCLIB or Apple) to find a match. For Apple matches, the
+      lyrics themselves are then fetched from lyrics.paxsenix.org, a
+      third-party service that receives the song's Apple track ID to
+      return the right lyrics. Songs with embedded or local lyrics
+      never trigger this lookup.</p>
 
       <h2>Optional sign-in and cloud backup</h2>
       <p>Signing in is optional. If you open the Account page and choose

@@ -10,6 +10,13 @@
         document.getElementById("release-version").textContent = "v" + v.version;
         document.getElementById("release-sha").textContent = v.sha256;
         document.getElementById("release-meta").hidden = false;
+        // X-03: the closing "Get the latest APK" button promises the
+        // file itself — point it at the manifest's direct asset URL.
+        // The static href (the latest-release page) stays as the
+        // fallback when this fetch fails or names no URL.
+        if (v.apkUrl) {
+          document.getElementById("download-apk").href = v.apkUrl;
+        }
       })
       .catch(function () {});
   })();
