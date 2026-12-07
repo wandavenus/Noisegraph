@@ -388,6 +388,8 @@ jobs:
             source/build/app/reports/lint-results-debug.html
             source/build/app/reports/lint-results-debug.xml
             source/build/reports/problems/problems-report.html
+            source/build/app/test-results/testDebugUnitTest
+            source/build/app/reports/tests/testDebugUnitTest
           if-no-files-found: warn
           retention-days: 14
 
