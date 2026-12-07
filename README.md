@@ -14,6 +14,9 @@
   </a>
   <img src="https://img.shields.io/badge/platform-Android-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android">
   <img src="https://img.shields.io/badge/built%20with-Flutter-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Built with Flutter">
+  <a href="https://github.com/wandavenus/Noisegraph/actions/workflows/test-suite.yml">
+    <img src="https://github.com/wandavenus/Noisegraph/actions/workflows/test-suite.yml/badge.svg?branch=main" alt="Test Noisegraph">
+  </a>
 </p>
 
 ---
