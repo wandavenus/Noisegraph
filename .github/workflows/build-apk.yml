@@ -255,16 +255,17 @@ jobs:
       - name: Prepare APK for draft release
         env:
           RUN_NUMBER: ${{ github.run_number }}
+          VERSION_NAME: ${{ steps.version.outputs.version_name }}
         run: |
           set -euo pipefail
           mkdir -p release
-          cp "source/build/app/outputs/flutter-apk/app-release.apk" "release/Noisegraph-$RUN_NUMBER-arm64-v8a.apk"
+          cp "source/build/app/outputs/flutter-apk/app-release.apk" "release/Noisegraph-$VERSION_NAME-b$RUN_NUMBER-arm64-v8a.apk"
 
       - name: Upload APK to Draft Release
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: v${{ steps.version.outputs.version_name }}
-          name: "Android Build #${{ github.run_number }}"
+          name: "Noisegraph v${{ steps.version.outputs.version_name }} (Build #${{ github.run_number }})"
           draft: true
           body: |
             Automated release build for Noisegraph.
@@ -273,7 +274,7 @@ jobs:
             Pubspec version: ${{ steps.version.outputs.version_name }}+${{ steps.version.outputs.build_number }}
             APK versionCode: ${{ steps.version.outputs.version_code }}
 
-          files: release/Noisegraph-${{ github.run_number }}-arm64-v8a.apk
+          files: release/Noisegraph-${{ steps.version.outputs.version_name }}-b${{ github.run_number }}-arm64-v8a.apk
 
       # N01-06: this step runs after the APK is already uploaded to its
       # draft release; its fail-safe exit 1 (version.json present but no
