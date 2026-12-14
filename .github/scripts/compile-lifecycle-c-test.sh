@@ -26,7 +26,8 @@ OUT="${2:?output path required}"
   src/comp_processor.c src/crossfeed_processor.c src/limiter_processor.c \
   src/soft_clipper_processor.c src/loudness_processor.c \
   src/bg_composite.c src/automix_analyzer.c src/analyzer_util.c \
-  src/analyzer_fft.c src/automix_neon.S \
+  src/analyzer_fft.c src/analyzer_key.c src/analyzer_chords.c \
+  src/automix_neon.S \
   src/automix_live_tracker.c \
   src/automix_phase_lock.c src/automix_planner.c src/automix_tone_processor.c \
   src/neon_kernels.S \
