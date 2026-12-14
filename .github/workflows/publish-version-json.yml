@@ -197,6 +197,8 @@ jobs:
 
       - name: Commit version.json
         if: steps.rel.outputs.skip == 'false'
+        env:
+          RELEASE_TAG: ${{ steps.rel.outputs.tag }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -206,7 +208,7 @@ jobs:
             echo "version.json already up to date."
             exit 0
           fi
-          git commit -m "Update version.json for ${{ steps.rel.outputs.tag }}"
+          git commit -m "Update version.json for $RELEASE_TAG"
           # main may have moved since checkout (e.g. a manual push while
           # this run was in flight); rebase onto the newest main and retry
           # so a raced push does not silently drop this update.
