@@ -17,7 +17,7 @@ C_FLAGS=(
 C_SOURCES=(
   test/automix_native_c_test.c
   src/automix_analyzer.c src/analyzer_util.c src/analyzer_fft.c
-  src/analyzer_key.c src/analyzer_chords.c src/analyzer_features.c src/analyzer_phrase.c
+  src/analyzer_key.c src/analyzer_chords.c src/analyzer_features.c src/analyzer_phrase.c src/analyzer_tempo.c
   src/automix_planner.c
   src/automix_phase_lock.c src/automix_tone_processor.c
   src/automix_live_tracker.c
