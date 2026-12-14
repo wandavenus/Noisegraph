@@ -223,6 +223,16 @@ jobs:
       # frames byte-for-byte under qemu. BG_NEON_REQUIRE=1 turns a
       # missing zig/qemu into a failure instead of a silent skip, so
       # this step only claims NEON coverage it actually ran.
+      # Cache the zig tarball: downloading it from ziglang.org on
+      # every run once took 11 minutes and dragged the whole suite
+      # with it. Key carries version + sha256, so a version bump
+      # misses cleanly; the checksum is still verified on every run,
+      # cache hit or not.
+      - name: Cache zig tarball
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/zig-tarball
+          key: zig-tarball-0.17.1-3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a
       - name: Install zig and QEMU (bg_composite NEON check)
         run: |
           set -euo pipefail
@@ -231,12 +241,15 @@ jobs:
           ZIG_VERSION="0.17.1"
           ZIG_TARBALL="zig-x86_64-linux-${ZIG_VERSION}.tar.xz"
           ZIG_SHA256="3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a"
-          curl --fail --location --silent --show-error \
-            "https://ziglang.org/download/${ZIG_VERSION}/${ZIG_TARBALL}" \
-            --output "$RUNNER_TEMP/$ZIG_TARBALL"
-          echo "$ZIG_SHA256  $RUNNER_TEMP/$ZIG_TARBALL" | sha256sum --check -
+          mkdir -p "$HOME/.cache/zig-tarball"
+          if [ ! -f "$HOME/.cache/zig-tarball/$ZIG_TARBALL" ]; then
+            curl --fail --location --silent --show-error \
+              "https://ziglang.org/download/${ZIG_VERSION}/${ZIG_TARBALL}" \
+              --output "$HOME/.cache/zig-tarball/$ZIG_TARBALL"
+          fi
+          echo "$ZIG_SHA256  $HOME/.cache/zig-tarball/$ZIG_TARBALL" | sha256sum --check -
           mkdir -p "$RUNNER_TEMP/zig"
-          tar -xJf "$RUNNER_TEMP/$ZIG_TARBALL" -C "$RUNNER_TEMP/zig" --strip-components=1
+          tar -xJf "$HOME/.cache/zig-tarball/$ZIG_TARBALL" -C "$RUNNER_TEMP/zig" --strip-components=1
           "$RUNNER_TEMP/zig/zig" version
 
       - name: Run bg_composite NEON equivalence check
