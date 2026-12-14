@@ -16,7 +16,8 @@ C_FLAGS=(
 )
 C_SOURCES=(
   test/automix_native_c_test.c
-  src/automix_analyzer.c src/automix_planner.c
+  src/automix_analyzer.c src/analyzer_util.c src/analyzer_fft.c
+  src/automix_planner.c
   src/automix_phase_lock.c src/automix_tone_processor.c
   src/automix_live_tracker.c
   "$@"
