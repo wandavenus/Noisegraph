@@ -1,6 +1,7 @@
 # Sponsor links shown by the Sponsor button on this repository.
-# The Trakteer creator page
-# (trakteer.id/wndavenznchole) is under Trakteer review again as of
-# 2026-12-04, so its link is removed until the review clears
-# (same call as on 2026-11-29).
-custom: ["https://www.paypal.me/wndavenz"]
+# The Trakteer creator page (trakteer.id/wndavenznchole) went under
+# Trakteer review again as of 2026-12-04 and its link was removed
+# until the review clears (same call as on 2026-11-29). Restored
+# 2026-12-17 at the owner's order even though the review has not
+# cleared yet.
+custom: ["https://www.paypal.me/wndavenz", "https://trakteer.id/wndavenznchole"]
