@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+bItnU50XcykzrgPB7lwvMRxKqkJBacWNUt0Jr40uXc='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rkaVXsiXhmbZPDyDuZg7gkCe4mGLtGkaU8P91hGWdk4='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#ffffff">
     <script>
@@ -13,6 +13,14 @@
             (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
         } catch (error) {}
         document.documentElement.dataset.theme = theme;
+        var lang = "en";
+        try {
+          lang = localStorage.getItem("noisegraph-lang") ||
+            ((navigator.language || "").toLowerCase().indexOf("id") === 0 ? "id" : "en");
+        } catch (error) {}
+        if (lang !== "id") lang = "en";
+        document.documentElement.dataset.lang = lang;
+        document.documentElement.lang = lang;
         // N02-04: follow the resolved initial theme immediately, so the
         // browser chrome is not white while a dark page paints (the
         // bottom script only re-sets this on toggle).
@@ -23,7 +31,7 @@
       })();
     </script>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c0c0e'/%3E%3Ctext x='32' y='45' font-family='monospace' font-size='36' font-weight='bold' fill='%23fdfcfc' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E">
-    <meta name="description" content="Noisegraph is a free offline music player for Android. Play your local library with synced lyrics, EQ, crossfade and AutoMix — no ads.">
+    <meta name="description" id="meta-description" content="Noisegraph is a free offline music player for Android. Play your local library with synced lyrics, EQ, crossfade and AutoMix — no ads.">
     <link rel="canonical" href="https://wandavenus.github.io/Noisegraph/">
     <meta property="og:title" content="Noisegraph — Offline Android Music Player for Your Library">
     <meta property="og:description" content="Your music, your library, a better flow.">
@@ -35,7 +43,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Noisegraph — Offline Android Music Player for Your Library">
     <meta name="twitter:description" content="Noisegraph is a free offline music player for Android. Play your local library with synced lyrics, EQ, crossfade and AutoMix — no ads.">
-    <title>Noisegraph — Offline Android Music Player for Your Library</title>
+    <title data-i18n="docTitle">Noisegraph — Offline Android Music Player for Your Library</title>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -77,11 +85,12 @@
 <link href="site.css" rel="stylesheet">
   </head>
   <body>
-    <a class="skip-link" href="#home">Skip to content</a>
+    <a class="skip-link" href="#home" data-i18n="skip">Skip to content</a>
     <header class="topbar">
       <nav class="nav wrap" aria-label="Main navigation">
         <a class="brand" href="#home" aria-label="Noisegraph home"><span>Noisegraph</span></a>
-        <div class="nav-links" id="nav-links"><a href="#features">Features</a><a href="#whats-new">What's new</a><a href="#faq">FAQ</a><a href="https://github.com/wandavenus/Noisegraph" target="_blank" rel="noreferrer">GitHub ↗</a>
+        <div class="nav-links" id="nav-links"><a href="#features" data-i18n="navFeatures">Features</a><a href="#whats-new" data-i18n="navWhatsNew">What's new</a><a href="#faq">FAQ</a><a href="https://github.com/wandavenus/Noisegraph" target="_blank" rel="noreferrer">GitHub ↗</a>
+          <button class="lang-toggle" id="lang-toggle" type="button" aria-label="Switch language to Indonesian" title="Language / Bahasa"><span id="lang-label">ID</span></button>
           <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch theme"><span id="theme-icon" aria-hidden="true">◐</span><span id="theme-label">Dark</span></button>
         </div>
         <div class="nav-right"><span class="nav-meta">Android / ARM64</span><button class="mobile-toggle" id="mobile-toggle" type="button" aria-label="Open navigation" aria-controls="nav-links" aria-expanded="false"><span aria-hidden="true">☰</span></button>
@@ -90,173 +99,173 @@
     </header>
     <main id="home">
       <section class="hero wrap">
-        <div class="announcement"><span class="announcement-label">Open build</span><span>Android music player / Built around your library</span>
+        <div class="announcement"><span class="announcement-label" data-i18n="announcementLabel">Open build</span><span data-i18n="announcementText">Android music player / Built around your library</span>
         </div>
-        <h1>Offline Android music player<br>for your local library.
+        <h1 data-i18n-html="heroTitle">Offline Android music player<br>for your local library.
         </h1>
-        <p class="hero-copy">Noisegraph is a music player for the collection already on your device. A focused listening experience with synced lyrics, expressive artwork, detailed sound controls, and thoughtful transitions—without getting between you and the music.
+        <p class="hero-copy" data-i18n="heroCopy">Noisegraph is a music player for the collection already on your device. A focused listening experience with synced lyrics, expressive artwork, detailed sound controls, and thoughtful transitions—without getting between you and the music.
         </p>
-        <div class="hero-actions"><a class="button" href="https://github.com/wandavenus/Noisegraph" target="_blank" rel="noreferrer">Explore the build repo ↗</a>
+        <div class="hero-actions"><a class="button" href="https://github.com/wandavenus/Noisegraph" target="_blank" rel="noreferrer" data-i18n="heroCta">Explore the build repo ↗</a>
         </div>
-        <div class="hero-note"><span>Android</span><span>ARM64 / arm64-v8a</span><span>Build in the open</span>
+        <div class="hero-note"><span>Android</span><span>ARM64 / arm64-v8a</span><span data-i18n="heroNote3">Build in the open</span>
         </div>
         <div class="release-box" aria-label="Latest APK download information">
-          <div class="release-label">Android APK · GitHub Releases · ARM64</div>
-          <div class="release-content"><code><span>$</span> Download the latest available Noisegraph build<br><span>→ Check release notes for changes and compatibility</span></code><a class="button button-primary" href="https://github.com/wandavenus/Noisegraph/releases/latest" target="_blank" rel="noreferrer">View releases ↗</a>
+          <div class="release-label" data-i18n="releaseLabel">Android APK · GitHub Releases · ARM64</div>
+          <div class="release-content"><code data-i18n-html="releaseCode"><span>$</span> Download the latest available Noisegraph build<br><span>→ Check release notes for changes and compatibility</span></code><a class="button button-primary" href="https://github.com/wandavenus/Noisegraph/releases/latest" target="_blank" rel="noreferrer" data-i18n="viewReleases">View releases ↗</a>
           </div>
-          <div class="release-meta" id="release-meta" hidden><span>Latest version <code id="release-version"></code></span><span>SHA-256 <code id="release-sha"></code></span>
+          <div class="release-meta" id="release-meta" hidden><span><span data-i18n="latestVersion">Latest version</span> <code id="release-version"></code></span><span>SHA-256 <code id="release-sha"></code></span>
           </div>
         </div>
       </section>
       <section class="section wrap" id="features">
-        <p class="section-kicker">What it's about
+        <p class="section-kicker" data-i18n="featuresKicker">What it's about
         </p>
-        <h2>Less noise. More listening.
+        <h2 data-i18n="featuresTitle">Less noise. More listening.
         </h2>
-        <p class="section-intro">Built for people who keep their music close and care about how one song gives way to the next.
+        <p class="section-intro" data-i18n="featuresIntro">Built for people who keep their music close and care about how one song gives way to the next.
         </p>
         <div class="feature-grid">
           <article class="feature-card">
-            <span class="feature-index">[01] / LIBRARY</span>
-            <div><h3>Your local music, organized.</h3>
-            <p>Browse songs, albums, artists, and playlists from your device. Search and library controls keep your own collection at the center.</p>
-            <div class="feature-tags">Local files · Search · Playlists</div></div>
+            <span class="feature-index" data-i18n="c1i">[01] / LIBRARY</span>
+            <div><h3 data-i18n="c1h">Your local music, organized.</h3>
+            <p data-i18n="c1p">Browse songs, albums, artists, and playlists from your device. Search and library controls keep your own collection at the center.</p>
+            <div class="feature-tags" data-i18n="c1t">Local files · Search · Playlists</div></div>
           </article>
           <article class="feature-card">
-            <span class="feature-index">[02] / NOW PLAYING</span>
-            <div><h3>A player that feels alive.</h3>
-            <p>An animated artwork blur backdrop that breathes with the music, framed or edge-to-edge — or switch to Y2K mograph, where your lyrics become living poster art: oversized type, sparkles, rings and sticker-like marks in the artwork's own accent color, moving with the song like a turn-of-the-millennium motion graphic.</p>
-            <div class="feature-tags">Artwork blur · Y2K mograph · Cover style</div></div>
+            <span class="feature-index" data-i18n="c2i">[02] / NOW PLAYING</span>
+            <div><h3 data-i18n="c2h">A player that feels alive.</h3>
+            <p data-i18n="c2p">An animated artwork blur backdrop that breathes with the music, framed or edge-to-edge — or switch to Y2K mograph, where your lyrics become living poster art: oversized type, sparkles, rings and sticker-like marks in the artwork's own accent color, moving with the song like a turn-of-the-millennium motion graphic.</p>
+            <div class="feature-tags" data-i18n="c2t">Artwork blur · Y2K mograph · Cover style</div></div>
           </article>
           <article class="feature-card">
-            <span class="feature-index">[03] / LYRICS</span>
-            <div><h3>Lyrics in sync with the song.</h3>
-            <p>Open the lyrics overlay for playback-synced lines and karaoke-style highlighting. Lyrics can come from embedded, local, and supported online sources.</p>
-            <div class="feature-tags">Synced lyrics · Karaoke</div></div>
+            <span class="feature-index" data-i18n="c3i">[03] / LYRICS</span>
+            <div><h3 data-i18n="c3h">Lyrics in sync with the song.</h3>
+            <p data-i18n="c3p">Open the lyrics overlay for playback-synced lines and karaoke-style highlighting. Lyrics can come from embedded, local, and supported online sources.</p>
+            <div class="feature-tags" data-i18n="c3t">Synced lyrics · Karaoke</div></div>
           </article>
           <article class="feature-card">
-            <span class="feature-index">[04] / EQUALIZER</span>
-            <div><h3>Shape the sound your way.</h3>
-            <p>Adjust the equalizer with presets or custom bands, then fine-tune playback with crossfeed, acoustic enhancement, stereo widening, and reverb.</p>
-            <div class="feature-tags">EQ presets · Audio effects</div></div>
+            <span class="feature-index" data-i18n="c4i">[04] / EQUALIZER</span>
+            <div><h3 data-i18n="c4h">Shape the sound your way.</h3>
+            <p data-i18n="c4p">Adjust the equalizer with presets or custom bands, then fine-tune playback with crossfeed, acoustic enhancement, stereo widening, and reverb.</p>
+            <div class="feature-tags" data-i18n="c4t">EQ presets · Audio effects</div></div>
           </article>
           <article class="feature-card">
-            <span class="feature-index">[05] / LOUDNESS</span>
-            <div><h3>More consistent track levels.</h3>
-            <p>ReplayGain-aware playback helps reduce perceived volume jumps between tracks when usable loudness metadata is available.</p>
-            <div class="feature-tags">ReplayGain · Loudness</div></div>
+            <span class="feature-index" data-i18n="c5i">[05] / LOUDNESS</span>
+            <div><h3 data-i18n="c5h">More consistent track levels.</h3>
+            <p data-i18n="c5p">ReplayGain-aware playback helps reduce perceived volume jumps between tracks when usable loudness metadata is available.</p>
+            <div class="feature-tags" data-i18n="c5t">ReplayGain · Loudness</div></div>
           </article>
           <article class="feature-card">
-            <span class="feature-index">[06] / SPEED &amp; PITCH</span>
-            <div><h3>Change pace, shape pitch.</h3>
-            <p>Native Signalsmith Stretch processing supports playback speed and pitch changes, with sound quality depending on the amount of adjustment.</p>
-            <div class="feature-tags">Time stretch · Pitch shift</div></div>
+            <span class="feature-index" data-i18n="c6i">[06] / SPEED &amp; PITCH</span>
+            <div><h3 data-i18n="c6h">Change pace, shape pitch.</h3>
+            <p data-i18n="c6p">Native Signalsmith Stretch processing supports playback speed and pitch changes, with sound quality depending on the amount of adjustment.</p>
+            <div class="feature-tags" data-i18n="c6t">Time stretch · Pitch shift</div></div>
           </article>
           <article class="feature-card">
-            <span class="feature-index">[07] / TRANSITIONS</span>
-            <div><h3>Make track handoffs smoother.</h3>
-            <p>Set crossfade behavior and duration, or let AutoMix plan the handover: it analyzes both tracks and adapts the fade curve to how busy the seam is, with reverb-out for tempo clashes, echo-out endings, bass swaps on phrase boundaries, and a hard limit so neither track is cut or skipped by more than 30 seconds.</p>
-            <div class="feature-tags">Crossfade · AutoMix · Adaptive fade</div></div>
+            <span class="feature-index" data-i18n="c7i">[07] / TRANSITIONS</span>
+            <div><h3 data-i18n="c7h">Make track handoffs smoother.</h3>
+            <p data-i18n="c7p">Set crossfade behavior and duration, or let AutoMix plan the handover: it analyzes both tracks and adapts the fade curve to how busy the seam is, with reverb-out for tempo clashes, echo-out endings, bass swaps on phrase boundaries, and a hard limit so neither track is cut or skipped by more than 30 seconds.</p>
+            <div class="feature-tags" data-i18n="c7t">Crossfade · AutoMix · Adaptive fade</div></div>
           </article>
           <article class="feature-card">
-            <span class="feature-index">[08] / PLAYBACK</span>
-            <div><h3>Queue it up. Wind down.</h3>
-            <p>Manage what plays next and use the sleep timer to end a listening session without having to stop playback manually.</p>
-            <div class="feature-tags">Play queue · Sleep timer</div></div>
+            <span class="feature-index" data-i18n="c8i">[08] / PLAYBACK</span>
+            <div><h3 data-i18n="c8h">Queue it up. Wind down.</h3>
+            <p data-i18n="c8p">Manage what plays next and use the sleep timer to end a listening session without having to stop playback manually.</p>
+            <div class="feature-tags" data-i18n="c8t">Play queue · Sleep timer</div></div>
           </article>
           <article class="feature-card">
-            <span class="feature-index">[09] / PURE PLAYBACK</span>
-            <div><h3>Pure Playback.</h3>
-            <p>Pure Playback provides an app-wide processing bypass for a more direct playback path. Sound-processing controls are locked while it is active.</p>
-            <div class="feature-tags">Pure Playback · Listening mode</div></div>
+            <span class="feature-index" data-i18n="c9i">[09] / PURE PLAYBACK</span>
+            <div><h3 data-i18n="c9h">Pure Playback.</h3>
+            <p data-i18n="c9p">Pure Playback provides an app-wide processing bypass for a more direct playback path. Sound-processing controls are locked while it is active.</p>
+            <div class="feature-tags" data-i18n="c9t">Pure Playback · Listening mode</div></div>
           </article>
           <article class="feature-card">
-            <span class="feature-index">[10] / CLOUD BACKUP</span>
-            <div><h3>Back up your setup, restore it later.</h3>
-            <p>Sign in with Google — entirely optional — to back up your playlists, favorites, settings, and EQ presets to the cloud, and restore them on a new device. The app works fully without an account, and backups are manual: nothing syncs silently.</p>
-            <div class="feature-tags">Cloud backup · Playlists · EQ presets</div></div>
+            <span class="feature-index" data-i18n="c10i">[10] / CLOUD BACKUP</span>
+            <div><h3 data-i18n="c10h">Back up your setup, restore it later.</h3>
+            <p data-i18n="c10p">Sign in with Google — entirely optional — to back up your playlists, favorites, settings, and EQ presets to the cloud, and restore them on a new device. The app works fully without an account, and backups are manual: nothing syncs silently.</p>
+            <div class="feature-tags" data-i18n="c10t">Cloud backup · Playlists · EQ presets</div></div>
           </article>
         </div>
       </section>
       <section class="section wrap" id="whats-new">
-        <p class="section-kicker">Latest release
+        <p class="section-kicker" data-i18n="whatsKicker">Latest release
         </p>
-        <h2>What's new in v1.5.759.
+        <h2 data-i18n="whatsTitle">What's new in v1.5.759.
         </h2>
-        <p class="section-intro">This release collects 230 internal builds (v1.5.530–v1.5.759) into one public update. The headline work is AutoMix: transitions were retuned end to end, then audited and hardened over multiple independent review rounds.
+        <p class="section-intro" data-i18n="whatsIntro">This release collects 230 internal builds (v1.5.530–v1.5.759) into one public update. The headline work is AutoMix: transitions were retuned end to end, then audited and hardened over multiple independent review rounds.
         </p>
         <div class="feature-grid">
           <article class="feature-card">
-            <span class="feature-index">[AUTOMIX]</span>
-            <div><h3>Adaptive transitions.</h3>
-            <p>The fade curve now follows seam density — sparse outros blend gently, dense seams hand over faster — with reverb-out, echo-out, bass swaps, an incoming highpass sweep, and safer handover limits: fades of at least 4 seconds, and quiet outros let the next track enter from its start.</p></div>
+            <span class="feature-index" data-i18n="wn1i">[AUTOMIX]</span>
+            <div><h3 data-i18n="wn1h">Adaptive transitions.</h3>
+            <p data-i18n="wn1p">The fade curve now follows seam density — sparse outros blend gently, dense seams hand over faster — with reverb-out, echo-out, bass swaps, an incoming highpass sweep, and safer handover limits: fades of at least 4 seconds, and quiet outros let the next track enter from its start.</p></div>
           </article>
           <article class="feature-card">
-            <span class="feature-index">[PLAYER]</span>
-            <div><h3>Y2K mograph &amp; radio.</h3>
-            <p>A third player style with animated lyric typography, radio streaming with playback controls locked to match, podcast cover polish, and a support sheet with QRIS, Trakteer, and PayPal options.</p></div>
+            <span class="feature-index" data-i18n="wn2i">[PLAYER]</span>
+            <div><h3 data-i18n="wn2h">Y2K mograph &amp; radio.</h3>
+            <p data-i18n="wn2p">A third player style with animated lyric typography, radio streaming with playback controls locked to match, podcast cover polish, and a support sheet with QRIS, Trakteer, and PayPal options.</p></div>
           </article>
           <article class="feature-card">
-            <span class="feature-index">[HARDENING]</span>
-            <div><h3>Audited, then fixed.</h3>
-            <p>Hundreds of audit findings fixed across the Dart, Kotlin, and native DSP layers, cloud backup fixes, unused biometric permissions removed, and a build against Android 17 QPR2 with current toolchains.</p></div>
+            <span class="feature-index" data-i18n="wn3i">[HARDENING]</span>
+            <div><h3 data-i18n="wn3h">Audited, then fixed.</h3>
+            <p data-i18n="wn3p">Hundreds of audit findings fixed across the Dart, Kotlin, and native DSP layers, cloud backup fixes, unused biometric permissions removed, and a build against Android 17 QPR2 with current toolchains.</p></div>
           </article>
         </div>
       </section>
       <section class="section wrap" id="faq">
-        <p class="section-kicker">Good to know
+        <p class="section-kicker" data-i18n="faqKicker">Good to know
         </p>
-        <h2>Before you press play.
+        <h2 data-i18n="faqTitle">Before you press play.
         </h2>
-        <p class="section-intro">A few details about the project and current builds.
+        <p class="section-intro" data-i18n="faqIntro">A few details about the project and current builds.
         </p>
         <div class="faq-list">
             <details class="faq-item">
-              <summary>What is Noisegraph?
+              <summary data-i18n="q1">What is Noisegraph?
               </summary>
-              <p>Noisegraph is an Android music player project focused on local playback, a modern Now Playing experience, and playback transitions.
+              <p data-i18n="a1">Noisegraph is an Android music player project focused on local playback, a modern Now Playing experience, and playback transitions.
               </p>
             </details>
             <details class="faq-item">
-              <summary>How do I download it?
+              <summary data-i18n="q2">How do I download it?
               </summary>
-              <p>Open the latest GitHub Release, download the APK asset, and install it on your Android device. Read the release notes before installing.
+              <p data-i18n="a2">Open the latest GitHub Release, download the APK asset, and install it on your Android device. Read the release notes before installing.
               </p>
             </details>
             <details class="faq-item">
-              <summary>Which devices are supported?
+              <summary data-i18n="q3">Which devices are supported?
               </summary>
-              <p>The published build targets Android on ARM64 (arm64-v8a). Compatibility can vary by release, so check the notes for the build you download.
+              <p data-i18n="a3">The published build targets Android on ARM64 (arm64-v8a). Compatibility can vary by release, so check the notes for the build you download.
               </p>
             </details>
             <details class="faq-item">
-              <summary>Is Noisegraph still in development?
+              <summary data-i18n="q4">Is Noisegraph still in development?
               </summary>
-              <p>Yes. Features may change between builds. Follow the repository for updates and use GitHub Issues to report bugs or suggest improvements.
+              <p data-i18n="a4">Yes. Features may change between builds. Follow the repository for updates and use GitHub Issues to report bugs or suggest improvements.
               </p>
             </details>
             <details class="faq-item">
-              <summary>Where can I report a problem?
+              <summary data-i18n="q5">Where can I report a problem?
               </summary>
-              <p>Open a GitHub Issue with reproduction steps, your Android version, device model, and relevant logs or screenshots.
+              <p data-i18n="a5">Open a GitHub Issue with reproduction steps, your Android version, device model, and relevant logs or screenshots.
               </p>
             </details>
             <details class="faq-item">
-              <summary>Is Noisegraph a free offline music player for Android?
+              <summary data-i18n="q6">Is Noisegraph a free offline music player for Android?
               </summary>
-              <p>Yes. Noisegraph plays the music already stored on your device — no streaming service or account is needed. It is free and has no ads.
+              <p data-i18n="a6">Yes. Noisegraph plays the music already stored on your device — no streaming service or account is needed. It is free and has no ads.
               </p>
             </details>
             <details class="faq-item">
-              <summary>Does Noisegraph show synced lyrics?
+              <summary data-i18n="q7">Does Noisegraph show synced lyrics?
               </summary>
-              <p>Yes. Open the lyrics overlay for playback-synced lines with karaoke-style highlighting. Lyrics can come from embedded, local, and supported online sources.
+              <p data-i18n="a7">Yes. Open the lyrics overlay for playback-synced lines with karaoke-style highlighting. Lyrics can come from embedded, local, and supported online sources.
               </p>
             </details>
             <details class="faq-item">
-              <summary>Is Noisegraph open source?
+              <summary data-i18n="q8">Is Noisegraph open source?
               </summary>
-              <p>The app itself is proprietary. The build scripts and this website are GPL-3.0 and live on GitHub — follow the repository for updates, or open an Issue to report bugs and suggest improvements.
+              <p data-i18n="a8">The app itself is proprietary. The build scripts and this website are GPL-3.0 and live on GitHub — follow the repository for updates, or open an Issue to report bugs and suggest improvements.
               </p>
             </details>
         </div>
@@ -264,20 +273,20 @@
       <section class="closing">
         <div class="closing-inner wrap">
           <div>
-            <p class="section-kicker">Ready when you are
+            <p class="section-kicker" data-i18n="closingKicker">Ready when you are
             </p>
-            <h2>Your music, in your own hands.
+            <h2 data-i18n="closingTitle">Your music, in your own hands.
             </h2>
-            <p>Get the latest available build or explore the code and help shape what comes next.
+            <p data-i18n="closingCopy">Get the latest available build or explore the code and help shape what comes next.
             </p>
           </div>
-<a class="button button-primary" id="download-apk" href="https://github.com/wandavenus/Noisegraph/releases/latest" target="_blank" rel="noreferrer">Get the latest APK ↗</a>
+<a class="button button-primary" id="download-apk" href="https://github.com/wandavenus/Noisegraph/releases/latest" target="_blank" rel="noreferrer" data-i18n="closingCta">Get the latest APK ↗</a>
         </div>
       </section>
     </main>
     <footer>
-      <div class="footer-inner wrap"><a class="brand" href="#home"><span>noisegraph</span></a><span class="footer-copy">© <span id="year">2026</span> Noisegraph / Made for your library.</span><span class="footer-copy">Build scripts &amp; this site: GPL-3.0. The Noisegraph app itself is proprietary.</span>
-        <div class="footer-links"><a href="https://github.com/wandavenus/Noisegraph" target="_blank" rel="noreferrer">GitHub</a><a href="https://github.com/wandavenus/Noisegraph/releases" target="_blank" rel="noreferrer">Releases</a><a href="https://github.com/wandavenus/Noisegraph/issues" target="_blank" rel="noreferrer">Support</a><a href="privacy.html">Privacy</a><a href="https://www.paypal.me/wndavenz" target="_blank" rel="noreferrer">PayPal</a><a href="https://trakteer.id/wndavenznchole/tip" target="_blank" rel="noreferrer">Trakteer</a>
+      <div class="footer-inner wrap"><a class="brand" href="#home"><span>noisegraph</span></a><span class="footer-copy" data-i18n-html="footerCopy">© <span id="year">2026</span> Noisegraph / Made for your library.</span><span class="footer-copy" data-i18n="footerLicense">Build scripts &amp; this site: GPL-3.0. The Noisegraph app itself is proprietary.</span>
+        <div class="footer-links"><a href="https://github.com/wandavenus/Noisegraph" target="_blank" rel="noreferrer">GitHub</a><a href="https://github.com/wandavenus/Noisegraph/releases" target="_blank" rel="noreferrer">Releases</a><a href="https://github.com/wandavenus/Noisegraph/issues" target="_blank" rel="noreferrer" data-i18n="footerSupport">Support</a><a href="privacy.html" data-i18n="footerPrivacy">Privacy</a><a href="https://www.paypal.me/wndavenz" target="_blank" rel="noreferrer">PayPal</a><a href="https://trakteer.id/wndavenznchole/tip" target="_blank" rel="noreferrer">Trakteer</a>
         </div>
       </div>
     </footer>

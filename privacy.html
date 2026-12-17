@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+bItnU50XcykzrgPB7lwvMRxKqkJBacWNUt0Jr40uXc='; style-src 'unsafe-inline'; base-uri 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rkaVXsiXhmbZPDyDuZg7gkCe4mGLtGkaU8P91hGWdk4='; style-src 'unsafe-inline'; base-uri 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#fdfcfc">
     <script>
@@ -13,6 +13,14 @@
             (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
         } catch (error) {}
         document.documentElement.dataset.theme = theme;
+        var lang = "en";
+        try {
+          lang = localStorage.getItem("noisegraph-lang") ||
+            ((navigator.language || "").toLowerCase().indexOf("id") === 0 ? "id" : "en");
+        } catch (error) {}
+        if (lang !== "id") lang = "en";
+        document.documentElement.dataset.lang = lang;
+        document.documentElement.lang = lang;
         // N02-04: follow the resolved initial theme immediately, so the
         // browser chrome is not white while a dark page paints (the
         // bottom script only re-sets this on toggle).
@@ -22,7 +30,7 @@
         }
       })();
     </script>
-    <meta name="description" content="Privacy policy for Noisegraph, an Android music player for your local library.">
+    <meta name="description" id="meta-description" content="Privacy policy for Noisegraph, an Android music player for your local library.">
     <link rel="canonical" href="https://wandavenus.github.io/Noisegraph/privacy.html">
     <meta property="og:title" content="Privacy Policy — Noisegraph">
     <meta property="og:description" content="Privacy policy for Noisegraph, an Android music player for your local library.">
@@ -33,7 +41,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Privacy Policy — Noisegraph">
     <meta name="twitter:description" content="Privacy policy for Noisegraph, an Android music player for your local library.">
-    <title>Privacy Policy — Noisegraph</title>
+    <title data-i18n="pDocTitle">Privacy Policy — Noisegraph</title>
     <style>
       /* Theme tokens mirror site.css (X-04): the inline script above
          sets data-theme from the stored preference / OS setting, the
@@ -89,21 +97,28 @@
       .updated { color: var(--muted); margin-top: 0; }
       a { color: var(--link); }
       ul { padding-left: 20px; }
+      .lang-toggle {
+        float: right; min-height: 40px; padding: 6px 11px;
+        border: 1px solid var(--muted); border-radius: 8px;
+        background: transparent; color: var(--ink); cursor: pointer;
+        font: inherit; font-size: 13px;
+      }
     </style>
   </head>
   <body>
-    <a class="skip-link" href="#content">Skip to content</a>
+    <a class="skip-link" href="#content" data-i18n="skip">Skip to content</a>
     <main id="content">
-      <h1>Privacy Policy — Noisegraph</h1>
-      <p class="updated">Last updated: 4 December 2026</p>
+      <button class="lang-toggle" id="lang-toggle" type="button" aria-label="Switch language to Indonesian" title="Language / Bahasa"><span id="lang-label">ID</span></button>
+      <h1 data-i18n="pTitle">Privacy Policy — Noisegraph</h1>
+      <p class="updated" data-i18n="pUpdated">Last updated: 4 December 2026</p>
 
-      <p>Noisegraph is a music player for Android built around your local
+      <p data-i18n="pIntro">Noisegraph is a music player for Android built around your local
       library. This policy explains what data the app handles, and what
       happens if you choose to use the optional account and cloud backup
       feature.</p>
 
-      <h2>Your music stays on your device</h2>
-      <p>Your music files, library, listening history, and playback data
+      <h2 data-i18n="pH1">Your music stays on your device</h2>
+      <p data-i18n="pB1">Your music files, library, listening history, and playback data
       stay on your device. They are never uploaded anywhere, with three
       exceptions. If you turn on cloud backup, the data included in the
       backup is uploaded to the backup storage linked to your account;
@@ -115,45 +130,46 @@
       return the right lyrics. Songs with embedded or local lyrics
       never trigger this lookup.</p>
 
-      <h2>Optional sign-in and cloud backup</h2>
-      <p>Signing in is optional. If you open the Account page and choose
+      <h2 data-i18n="pH2">Optional sign-in and cloud backup</h2>
+      <p data-i18n="pB2">Signing in is optional. If you open the Account page and choose
       "Sign in with Google", sign-in is handled by Google through our
       backend provider, Supabase. From Google we receive your email address
       and a unique user ID, used only to identify your account.</p>
-      <p>Nothing is uploaded until you tap "Backup". A backup contains:</p>
+      <p data-i18n="pB3">Nothing is uploaded until you tap "Backup". A backup contains:</p>
       <ul>
-        <li>Your playlists</li>
-        <li>Your favorite songs</li>
-        <li>App settings</li>
-        <li>Equalizer state</li>
+        <li data-i18n="pL1">Your playlists</li>
+        <li data-i18n="pL2">Your favorite songs</li>
+        <li data-i18n="pL3">App settings</li>
+        <li data-i18n="pL4">Equalizer state</li>
       </ul>
-      <p>Backups are stored with Supabase (Singapore region) under your
+      <p data-i18n="pB4">Backups are stored with Supabase (Singapore region) under your
       account, so you can restore them on the same or a new device. A
       backup never includes your music files.</p>
 
-      <h2>What we do not do</h2>
+      <h2 data-i18n="pH3">What we do not do</h2>
       <ul>
-        <li>No ads</li>
-        <li>No analytics or tracking</li>
-        <li>No crash reporting</li>
-        <li>We never sell your data, and we do not share it with third
+        <li data-i18n="pL5">No ads</li>
+        <li data-i18n="pL6">No analytics or tracking</li>
+        <li data-i18n="pL7">No crash reporting</li>
+        <li data-i18n="pL8">We never sell your data, and we do not share it with third
         parties for marketing</li>
       </ul>
 
-      <h2>Keeping and deleting your data</h2>
-      <p>Your backup is kept until you ask us to delete it. Signing out
+      <h2 data-i18n="pH4">Keeping and deleting your data</h2>
+      <p data-i18n="pB5">Your backup is kept until you ask us to delete it. Signing out
       stops further backups. To delete your account and its backup data,
       email us at the address below and we will remove it.</p>
 
-      <h2>Changes to this policy</h2>
-      <p>If this policy changes, the updated version will be posted on this
+      <h2 data-i18n="pH5">Changes to this policy</h2>
+      <p data-i18n="pB6">If this policy changes, the updated version will be posted on this
       page with a new "last updated" date.</p>
 
-      <h2>Contact</h2>
-      <p>Questions or deletion requests:
+      <h2 data-i18n="pH6">Contact</h2>
+      <p><span data-i18n="pB7">Questions or deletion requests:</span>
       <a href="mailto:wandavenus25@gmail.com">wandavenus25@gmail.com</a></p>
 
-      <p><a href="./">Back to Noisegraph</a></p>
+      <p><a href="./" data-i18n="pBack">Back to Noisegraph</a></p>
     </main>
+<script src="site.js"></script>
   </body>
 </html>
