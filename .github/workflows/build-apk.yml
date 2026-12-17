@@ -124,9 +124,9 @@ jobs:
           "$ANDROID_CLI" --sdk="$SDK_ROOT" sdk install \
             platform-tools
           "$ANDROID_CLI" --sdk="$SDK_ROOT" sdk install --canary \
-            platforms/android-37.0 build-tools/37.0.0 cmake/4.1.2
+            platforms/android-37.2 build-tools/37.0.0 cmake/4.1.2
 
-          test -f "$SDK_ROOT/platforms/android-37.0/android.jar"
+          test -f "$SDK_ROOT/platforms/android-37.2/android.jar"
           test -x "$SDK_ROOT/build-tools/37.0.0/aapt2"
           test -x "$SDK_ROOT/cmake/4.1.2/bin/cmake"
 

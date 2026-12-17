@@ -35,11 +35,11 @@ runs:
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
-          ${{ steps.android-sdk.outputs.root }}/platforms/android-37.0
+          ${{ steps.android-sdk.outputs.root }}/platforms/android-37.2
           ${{ steps.android-sdk.outputs.root }}/build-tools/37.0.0
           ${{ steps.android-sdk.outputs.root }}/cmake/4.1.2
           ${{ steps.android-sdk.outputs.root }}/ndk/30.0.16248370
-        key: android-toolchain-home-${{ runner.os }}-${{ runner.arch }}-api37.0-bt37.0.0-cmake4.1.2-ndk30.0.16248370-v3
+        key: android-toolchain-home-${{ runner.os }}-${{ runner.arch }}-api37.2-bt37.0.0-cmake4.1.2-ndk30.0.16248370-v4
         restore-keys: |
           android-toolchain-home-${{ runner.os }}-${{ runner.arch }}-
 
@@ -51,11 +51,11 @@ runs:
       run: |
         set -euo pipefail
         "$ANDROID_CLI" --sdk="$ANDROID_SDK_ROOT" sdk install --canary \
-          platforms/android-37.0 build-tools/37.0.0 cmake/4.1.2 \
+          platforms/android-37.2 build-tools/37.0.0 cmake/4.1.2 \
           ndk/30.0.16248370
 
         NDK_DIR="$ANDROID_SDK_ROOT/ndk/30.0.16248370"
-        test -f "$ANDROID_SDK_ROOT/platforms/android-37.0/android.jar"
+        test -f "$ANDROID_SDK_ROOT/platforms/android-37.2/android.jar"
         test -x "$ANDROID_SDK_ROOT/build-tools/37.0.0/aapt2"
         test -x "$ANDROID_SDK_ROOT/cmake/4.1.2/bin/cmake"
         test -f "$NDK_DIR/source.properties"
