@@ -168,6 +168,51 @@ jobs:
           dart run tool/ffigen.dart
           git -C "$GITHUB_WORKSPACE/source" diff --exit-code -- native_audio_runtime/lib/native_audio_runtime_bindings_generated.dart
 
+      # T811-12 (owner decision 2026-12-21): the native signature
+      # drift check is a hard gate, not a warning. --all runs the
+      # C suites, FFI regen comparison, and all JNI syntax checks;
+      # exit 1 (drift/compile failure) or 2 (a required check could
+      # not run) fails this job. Provisioning below exists so the
+      # gate never goes red merely for a missing tool: NDK jni.h
+      # via the cached composite action, FFmpeg headers via the
+      # build-apk cache or a pinned shallow clone + minimal
+      # configure (headers only, ~seconds).
+      - name: Set up Android toolchain (NDK jni.h for drift gate)
+        uses: ./.github/actions/setup-android-toolchain
+
+      - name: Restore FFmpeg build cache (headers for drift gate)
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: source/android/decoder-ffmpeg/.ffmpeg-build
+          key: ffmpeg-${{ runner.os }}-${{ runner.arch }}-ndk-30.0.16248370-api-29-n9.1-${{ hashFiles('source/android/build-ffmpeg-jni.sh', 'source/android/decoder-ffmpeg/src/main/jni/ffmpeg_jni.cc') }}
+          restore-keys: |
+            ffmpeg-${{ runner.os }}-${{ runner.arch }}-ndk-30.0.16248370-api-29-n9.1-
+
+      - name: Native signature drift gate (T811-12, hard fail)
+        working-directory: source
+        run: |
+          set -euo pipefail
+          FFMPEG_TAG="$(sed -n 's/^FFMPEG_TAG=".*:-\([A-Za-z0-9._-]*\)}"/\1/p' android/build-ffmpeg-jni.sh)"
+          EXPECTED_COMMIT="$(sed -n 's/^EXPECTED_FFMPEG_COMMIT=".*:-\([0-9a-f]\{40\}\)}"/\1/p' android/build-ffmpeg-jni.sh)"
+          test -n "$FFMPEG_TAG" && test -n "$EXPECTED_COMMIT"
+          HEADERS_DIR="android/decoder-ffmpeg/.ffmpeg-build/ffmpeg-$FFMPEG_TAG"
+          if [ ! -f "$HEADERS_DIR/libavcodec/avcodec.h" ] || [ ! -f "$HEADERS_DIR/config.h" ]; then
+            echo "FFmpeg headers not in cache; cloning pinned $FFMPEG_TAG"
+            rm -rf "$HEADERS_DIR"
+            git clone -q --depth 1 --branch "$FFMPEG_TAG" \
+              https://github.com/FFmpeg/FFmpeg.git "$HEADERS_DIR"
+            test "$(git -C "$HEADERS_DIR" rev-parse HEAD)" = "$EXPECTED_COMMIT"
+            (cd "$HEADERS_DIR" && ./configure --disable-x86asm \
+              --disable-everything --disable-programs --disable-doc \
+              --disable-network --disable-autodetect >/dev/null)
+          fi
+          LIBCLANG="$(ls /usr/lib/llvm-*/lib/libclang.so 2>/dev/null | sort -V | tail -1)"
+          test -n "$LIBCLANG"
+          FFIGEN_LIBCLANG="$LIBCLANG" \
+          FFMPEG_HEADERS_DIR="$GITHUB_WORKSPACE/source/$HEADERS_DIR" \
+          CC=clang CXX=clang++ \
+            bash tools/check_native_signature_drift.sh --all
+
       - name: Analyze Native Runtime
         working-directory: source/native_audio_runtime
         run: flutter analyze --no-pub
