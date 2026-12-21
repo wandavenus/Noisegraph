@@ -144,7 +144,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ccache
-          key: ccache-${{ runner.os }}-${{ runner.arch }}-clang-x86_64-v1-${{ hashFiles('source/native_audio_runtime/src/**/*.c', 'source/native_audio_runtime/src/**/*.h', 'source/native_audio_runtime/src/**/*.S', 'source/native_audio_runtime/test/automix_native_c_test.c', 'source/native_audio_runtime/test/native_runtime_lifecycle_c_test.c', 'source/native_audio_runtime/test/bg_composite_c_test.c', 'source/native_audio_runtime/test/biquad_filter_c_test.c', 'source/native_audio_runtime/test/bg_composite_neon_check.sh') }}
+          key: ccache-${{ runner.os }}-${{ runner.arch }}-clang-x86_64-v1-${{ hashFiles('source/native_audio_runtime/src/**/*.c', 'source/native_audio_runtime/src/**/*.h', 'source/native_audio_runtime/src/**/*.S', 'source/native_audio_runtime/test/automix_native_c_test.c', 'source/native_audio_runtime/test/native_runtime_lifecycle_c_test.c', 'source/native_audio_runtime/test/bg_composite_c_test.c', 'source/native_audio_runtime/test/biquad_filter_c_test.c', 'source/native_audio_runtime/test/eq10_processor_c_test.c', 'source/native_audio_runtime/test/bg_composite_neon_check.sh') }}
           restore-keys: |
             ccache-${{ runner.os }}-${{ runner.arch }}-clang-x86_64-v1-
       - name: Configure native compiler cache
@@ -347,7 +347,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ccache
-          key: ccache-${{ runner.os }}-${{ runner.arch }}-gcc-arm64-v1-${{ hashFiles('source/native_audio_runtime/src/**/*.c', 'source/native_audio_runtime/src/**/*.h', 'source/native_audio_runtime/src/**/*.S', 'source/native_audio_runtime/test/automix_native_c_test.c', 'source/native_audio_runtime/test/native_runtime_lifecycle_c_test.c', 'source/native_audio_runtime/test/bg_composite_c_test.c', 'source/native_audio_runtime/test/biquad_filter_c_test.c', 'source/native_audio_runtime/test/bg_composite_neon_check.sh') }}
+          key: ccache-${{ runner.os }}-${{ runner.arch }}-gcc-arm64-v1-${{ hashFiles('source/native_audio_runtime/src/**/*.c', 'source/native_audio_runtime/src/**/*.h', 'source/native_audio_runtime/src/**/*.S', 'source/native_audio_runtime/test/automix_native_c_test.c', 'source/native_audio_runtime/test/native_runtime_lifecycle_c_test.c', 'source/native_audio_runtime/test/bg_composite_c_test.c', 'source/native_audio_runtime/test/biquad_filter_c_test.c', 'source/native_audio_runtime/test/eq10_processor_c_test.c', 'source/native_audio_runtime/test/bg_composite_neon_check.sh') }}
           restore-keys: |
             ccache-${{ runner.os }}-${{ runner.arch }}-gcc-arm64-v1-
 
@@ -363,6 +363,19 @@ jobs:
           set -euo pipefail
           bash "$GITHUB_WORKSPACE/.github/scripts/compile-lifecycle-c-test.sh" gcc /tmp/native_runtime_lifecycle_c_test
           /tmp/native_runtime_lifecycle_c_test
+
+      # T-10 (PR #352 audit): execute the eq10 + biquad suites on
+      # ARM64, not only x86_64 — same job, no new workflow.
+      - name: Run EQ 10-band and biquad C tests on native ARM64
+        working-directory: source/native_audio_runtime
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: |
+          set -euo pipefail
+          bash "$GITHUB_WORKSPACE/.github/scripts/compile-eq10-c-test.sh" "ccache gcc" /tmp/eq10_processor_c_test /tmp/biquad_filter_c_test
+          /tmp/eq10_processor_c_test
+          /tmp/biquad_filter_c_test
 
       - name: Build AutoMix C Suite with native ARM64 NEON
         working-directory: source/native_audio_runtime
