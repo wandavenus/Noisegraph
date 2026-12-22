@@ -19,8 +19,10 @@ jobs:
           java -version
           sdkmanager --list_installed | head -30
       - name: Create and build hello app (debug)
+        shell: bash
         run: |
-          time flutter create trial_app
+          set -x
+          flutter create trial_app
           cd trial_app
-          time flutter build apk --debug
+          flutter build apk --debug
           ls -la build/app/outputs/flutter-apk/
