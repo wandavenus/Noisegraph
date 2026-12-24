@@ -13,6 +13,13 @@
         if (!versionEl || !shaEl || !metaEl) return;
         versionEl.textContent = "v" + v.version;
         shaEl.textContent = v.sha256;
+        // NOI-01: VT link + whats-new title follow the manifest,
+        // never a hardcoded previous release.
+        var vtEl = document.getElementById("vt-link");
+        if (vtEl) vtEl.href = "https://www.virustotal.com/gui/file/" + v.sha256;
+        document.querySelectorAll("[data-i18n='whatsTitle']").forEach(function (el) {
+          el.textContent = el.textContent.replace(/v[0-9.]+/, "v" + v.version);
+        });
         metaEl.hidden = false;
         // X-03: the closing "Get the latest APK" button promises the
         // file itself — point it at the manifest's direct asset URL.
@@ -139,7 +146,7 @@
     "releaseCode": "<span>$</span> Download the latest available Noisegraph build<br><span>→ Check release notes for changes and compatibility</span>",
     "viewReleases": "View releases ↗",
     "latestVersion": "Latest version",
-    "vtScan": "VirusTotal: 0/73 security vendors flagged this APK ↗",
+    "vtScan": "VirusTotal scan for this APK ↗",
     "featuresKicker": "What it's about",
     "featuresTitle": "Less noise. More listening.",
     "featuresIntro": "Built for people who keep their music close and care about how one song gives way to the next.",
@@ -273,7 +280,7 @@
     "releaseCode": "<span>$</span> Unduh build Noisegraph terbaru yang tersedia<br><span>→ Baca catatan rilis untuk perubahan dan kompatibilitas</span>",
     "viewReleases": "Lihat rilis ↗",
     "latestVersion": "Versi terbaru",
-    "vtScan": "VirusTotal: 0/73 vendor keamanan menandai APK ini ↗",
+    "vtScan": "Pindaian VirusTotal untuk APK ini ↗",
     "featuresKicker": "Tentang apa ini",
     "featuresTitle": "Lebih sedikit noise. Lebih banyak mendengarkan.",
     "featuresIntro": "Dibangun untuk orang yang menyimpan musiknya dekat dan peduli bagaimana satu lagu berganti ke lagu berikutnya.",

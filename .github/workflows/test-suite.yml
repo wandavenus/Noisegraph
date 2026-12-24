@@ -460,12 +460,12 @@ jobs:
         with:
           name: android-verification-reports
           path: |
-            source/build/app/reports/lint-results-debug.html
-            source/build/app/reports/lint-results-debug.xml
-            source/build/reports/problems/problems-report.html
-            source/build/app/test-results/testDebugUnitTest
-            source/build/app/reports/tests/testDebugUnitTest
-          if-no-files-found: warn
+            source/android/app/build/reports/lint-results-debug.html
+            source/android/app/build/reports/lint-results-debug.xml
+            source/android/build/reports/problems/problems-report.html
+            source/android/app/build/test-results/testDebugUnitTest
+            source/android/app/build/reports/tests/testDebugUnitTest
+          if-no-files-found: error
           retention-days: 14
 
   android-arm64:
