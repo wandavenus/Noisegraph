@@ -96,6 +96,14 @@ jobs:
         working-directory: source
         run: flutter pub get
 
+      # C-13 (audit penuh .926): the AutoMix bench golden/label
+      # gate ran in NO CI at all. It rides this job (already
+      # checking out Dump + Flutter for AutoMix tests); measured
+      # ~28 s locally including compile, 21 synthetic cases.
+      - name: AutoMix bench golden gate
+        working-directory: source
+        run: dart run tools/automix_bench.dart --check
+
       - name: Run AutoMix tests
         working-directory: source
         run: |
