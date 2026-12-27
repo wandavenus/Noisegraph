@@ -107,6 +107,21 @@ jobs:
           restore-keys: |
             ffmpeg-${{ runner.os }}-${{ runner.arch }}-ndk-30.0.16248370-api-29-n9.1-
 
+      # Configuration cache (owner order 2026-12-28): normal mode,
+      # problems=fail default. Enabled via GRADLE_OPTS on the build
+      # step below (flutter spawns gradlew, which reads GRADLE_OPTS);
+      # the entry lives in the project .gradle/configuration-cache,
+      # so persist that folder here or it never survives a run.
+      # Gradle invalidates entries whose inputs changed, so a prefix
+      # restore is safe.
+      - name: Cache Gradle configuration cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: source/android/.gradle/configuration-cache
+          key: gradle-config-cache-${{ runner.os }}-${{ hashFiles('source/android/build.gradle', 'source/android/settings.gradle', 'source/android/app/build.gradle', 'source/android/gradle/wrapper/gradle-wrapper.properties', 'source/pubspec.yaml', 'source/pubspec.lock') }}
+          restore-keys: |
+            gradle-config-cache-${{ runner.os }}-
+
       - name: Install pinned Android NDK
         working-directory: source
         run: |
@@ -212,6 +227,7 @@ jobs:
       - name: Build release APK
         working-directory: source
         env:
+          GRADLE_OPTS: -Dorg.gradle.configuration-cache=true
           ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/source/android/app/release-keystore.jks
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
