@@ -261,7 +261,7 @@ jobs:
           cp "source/build/app/outputs/flutter-apk/app-release.apk" "release/Noisegraph-$VERSION_NAME-b$RUN_NUMBER-arm64-v8a.apk"
 
       - name: Upload APK to Draft Release
-        uses: softprops/action-gh-release@20c2566187adce5203f00f6cb75b30519b75368d # v3.1.0
+        uses: softprops/action-gh-release@9f4e577e47828b3cac2364788467c2c2707c8762 # v3.1.1
         with:
           tag_name: v${{ steps.version.outputs.version_name }}
           name: "Noisegraph v${{ steps.version.outputs.version_name }} (Build #${{ github.run_number }})"
