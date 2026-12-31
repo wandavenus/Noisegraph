@@ -196,6 +196,17 @@ jobs:
           restore-keys: |
             ffmpeg-${{ runner.os }}-${{ runner.arch }}-ndk-30.0.16248370-api-29-n9.1-
 
+      # Test triage .1074: the drift checker's own regression test
+      # was manual-only — a checker regression could false-green
+      # the hard gate below unseen. It builds a throwaway repo
+      # with stub suites/ffigen and pins the failure modes
+      # (INCOMPLETE exit 2, bindings drift exit 1, missing JNI
+      # unit/symbol, failing C suite). Needs only dart + clang++
+      # + git, all provisioned above.
+      - name: Native signature drift checker regression test
+        working-directory: source
+        run: bash tools/check_native_signature_drift_test.sh
+
       - name: Native signature drift gate (T811-12, hard fail)
         working-directory: source
         run: |
