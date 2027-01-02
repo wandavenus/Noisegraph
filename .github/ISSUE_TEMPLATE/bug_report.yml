@@ -1,0 +1,68 @@
+name: Bug report
+description: Report a bug, error, crash, or something not working as expected
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! The more detail you share, the faster it can be fixed.
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      description: Found in Settings > About, for example 1.6.1
+      placeholder: "1.6.1"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      placeholder: "Xiaomi Mi 9T, Android 11"
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the bug, error, or crash you ran into.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What were you doing right before it happened?
+      placeholder: |
+        1. Opened the app
+        2. Played a song with AutoMix on
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: false
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: How often does it happen?
+      options:
+        - Every time
+        - Sometimes
+        - Only happened once
+    validations:
+      required: false
+  - type: textarea
+    id: log
+    attributes:
+      label: Log (optional, but very helpful)
+      description: >-
+        If you can, export the log from Settings and attach the file to this
+        issue (drag and drop it here), or paste the relevant part below.
+      render: text
+    validations:
+      required: false
