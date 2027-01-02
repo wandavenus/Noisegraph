@@ -10,6 +10,11 @@ on:
         description: "Source commit SHA to build"
         required: true
         type: string
+      release:
+        description: "Release build: upload to the vX.Y.Z release. Default false = separate draft release, never touches a published release."
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -155,6 +160,8 @@ jobs:
       - name: Set Android version
         id: version
         working-directory: source
+        env:
+          RELEASE_BUILD: ${{ inputs.release || github.event.client_payload.release || false }}
         run: |
           set -euo pipefail
           VERSION_NAME=$(sed -n 's/^version: *//p' pubspec.yaml | cut -d+ -f1 | tr -d '\r')
@@ -173,10 +180,27 @@ jobs:
           sed -i "s/^version: .*/version: $VERSION_NAME/" pubspec.yaml
           echo "flutter.versionName=$VERSION_NAME" >> android/local.properties
           echo "flutter.versionCode=$VERSION_CODE" >> android/local.properties
+          # Owner protest 2027-01-02: a draft dispatch uploaded
+          # into the published vX.Y.Z release (same tag_name),
+          # adding draft assets and renaming it. Draft builds
+          # now get their own draft-<version>-b<run> tag; only an
+          # explicit release=true build may touch vX.Y.Z.
+          if [[ "$RELEASE_BUILD" == "true" ]]; then
+            TAG_NAME="v$VERSION_NAME"
+            RELEASE_NAME="Noisegraph v$VERSION_NAME (Build #$GITHUB_RUN_NUMBER)"
+            IS_DRAFT=false
+          else
+            TAG_NAME="draft-v$VERSION_NAME-b$GITHUB_RUN_NUMBER"
+            RELEASE_NAME="Noisegraph draft v$VERSION_NAME (Build #$GITHUB_RUN_NUMBER)"
+            IS_DRAFT=true
+          fi
           {
             echo "version_name=$VERSION_NAME"
             echo "build_number=$VERSION_BUILD"
             echo "version_code=$VERSION_CODE"
+            echo "tag_name=$TAG_NAME"
+            echo "release_name=$RELEASE_NAME"
+            echo "is_draft=$IS_DRAFT"
           } >> "$GITHUB_OUTPUT"
 
       - name: Configure release signing
@@ -263,9 +287,9 @@ jobs:
       - name: Upload APK to Draft Release
         uses: softprops/action-gh-release@9f4e577e47828b3cac2364788467c2c2707c8762 # v3.1.1
         with:
-          tag_name: v${{ steps.version.outputs.version_name }}
-          name: "Noisegraph v${{ steps.version.outputs.version_name }} (Build #${{ github.run_number }})"
-          draft: true
+          tag_name: ${{ steps.version.outputs.tag_name }}
+          name: ${{ steps.version.outputs.release_name }}
+          draft: ${{ steps.version.outputs.is_draft }}
           body: |
             Automated release build for Noisegraph.
 
@@ -304,7 +328,7 @@ jobs:
           fi
           # Page through ALL releases (N01-07: a fixed --limit 200 left
           # older drafts unlisted and unprunable past the cap).
-          mapfile -t DRAFTS < <(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" | jq -rs 'add | [.[] | select(.draft)] | sort_by(.created_at) | reverse | .[].tag_name')
+          mapfile -t DRAFTS < <(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" | jq -rs 'add | [.[] | select(.draft and (.tag_name | startswith("draft-")))] | sort_by(.created_at) | reverse | .[].tag_name')
           echo "Drafts, newest first: ${DRAFTS[*]:-none}"
           KEEP=1
           for tag in "${DRAFTS[@]:-}"; do
